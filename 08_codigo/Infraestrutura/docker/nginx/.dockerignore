@@ -1,0 +1,2 @@
+# A imagem só precisa do script; a chave privada nunca entra no contexto de build.
+certs/

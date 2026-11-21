@@ -33,12 +33,12 @@ balanceador de carga, duas instâncias da aplicação, PostgreSQL com réplica e
    | HTTPS :8443 (frontend + API)
    | HTTP :8080 (redireciona para HTTPS)
    v
- Nginx (TLS, ficheiros do frontend, balanceamento de /api)
-   | /api
-   +----------+----------+
-   v                     v
- servidor1             servidor2
-   +----------+----------+
+ Nginx (TLS, proxy reverso, balanceamento)
+   | /                          | /api
+   +-----------+                +----------+----------+
+   v           v                v                     v
+ frontend1   frontend2        servidor1             servidor2
+ (principal) (réplica)          +----------+----------+
               v
  PostgreSQL primário -- WAL --> réplica PostgreSQL
               ^
@@ -49,8 +49,9 @@ balanceador de carga, duas instâncias da aplicação, PostgreSQL com réplica e
 
 | Contentor | Serviço | Imagem | Função |
 |---|---|---|---|
-| `trustvote-nginx` | `nginx` | `nginx:1.28-alpine` | Termina TLS, serve o frontend e balanceia pedidos da API |
-| `trustvote-servidor1` | `servidor1` | `trustvote-backend` (de `../Backend`) | Instância 1 da aplicação |
+| `trustvote-nginx` | `nginx` | `trustvote-nginx` (`nginx:1.28-alpine` + openssl) | Termina TLS, encaminha o site para os frontends e balanceia pedidos da API |
+| `trustvote-frontend1` | `frontend1` | `nginx:1.28-alpine` | Serve os ficheiros de `../Frontend` (principal) |
+| `trustvote-frontend2` | `frontend2` | `nginx:1.28-alpine` | Igual ao 1; só recebe pedidos quando o principal falha (réplica) || `trustvote-servidor1` | `servidor1` | `trustvote-backend` (de `../Backend`) | Instância 1 da aplicação |
 | `trustvote-servidor2` | `servidor2` | `trustvote-backend` (de `../Backend`) | Instância 2, independente da 1 |
 | `trustvote-monitor` | `monitor` | `trustvote-backend` | Failover automático da BD |
 | `trustvote-db-primary` | `db-primary` | `postgres:16` | PostgreSQL primário (aceita escritas) |
@@ -82,7 +83,10 @@ PC, o mesmo disco e o mesmo motor Docker.
 ├── README.md
 └── docker/
     ├── nginx/default.conf                  # HTTPS, redirecionamento, upstream e logs
+    ├── nginx/Dockerfile                    # nginx + openssl (imagem trustvote-nginx)
+    ├── nginx/05-certificado.sh             # cria um certificado autoassinado se faltar
     ├── nginx/certs/                        # certificados locais (ignorada pelo Git)
+    ├── frontend/default.conf               # frontend1/frontend2: ficheiros estáticos do ../Frontend
     ├── pgadmin/servers.json                # servidores pré-registados no pgAdmin (modo debug)
     ├── postgres/pg-entrypoint.sh           # entrypoint comum: primário ou réplica (pg_basebackup)
     ├── postgres/initdb/00-replication.sh   # cria utilizador de replicação + pg_hba
@@ -106,13 +110,21 @@ O **esquema da base de dados** não é duplicado aqui: é montado diretamente de
 - Portas livres no anfitrião: `8080` (HTTP, redireciona para HTTPS) e `8443` (HTTPS). Opcional:
   `15432`, `15433`, `5050` (modo debug)
 
-## 4. Configurar o `.env`
+## 4. Arranque rápido e `.env`
+
+Num PC acabado de clonar basta criar o `.env` a partir do exemplo e arrancar:
 
 ```powershell
 cd 08_codigo\Infraestrutura
 copy .env.example .env
-# editar .env e substituir TODOS os "mudar_*" por passwords fortes
+docker compose up -d --build --wait
 ```
+
+Abra `https://127.0.0.1:8443` e aceite o aviso do certificado (ver secção 5).
+As passwords vêm só do `.env`: o `docker compose` recusa arrancar se faltar alguma.
+
+> Se mudar as passwords **depois** de a BD ter sido criada, os volumes antigos continuam com as
+> passwords antigas: apague-os com `docker compose down -v` (perde os dados) e volte a arrancar.
 
 | Variável | Uso |
 |---|---|
@@ -120,16 +132,23 @@ copy .env.example .env
 | `TRUSTVOTE_DB_PASSWORD` | utilizador `trustvote`, usado pelo backend |
 | `REPLICATION_PASSWORD` | utilizador `replicator` (primário → réplica) |
 | `REDIS_PASSWORD` | autenticação do Redis |
+| `JWT_SECRET` | segredo dos tokens (pelo menos 16 caracteres) |
 | `NGINX_BIND_ADDRESS` / `NGINX_HTTP_PORT` | endereço e porta HTTP do Nginx (por defeito `127.0.0.1:8080`; HTTPS usa `8443`) |
 | `DB_WRITE_HOST`, `DB_READ_HOST`, `DB_*_NODE_ROLE`, `DB_*_UPSTREAM` | só para o failover manual (secção 8) |
 
-O `docker compose` recusa arrancar se faltar alguma password.
+Os valores do `.env.example` servem só para desenvolvimento local; numa demonstração aberta à
+rede (`NGINX_BIND_ADDRESS=0.0.0.0`) mude-os no `.env` para valores fortes.
 
 ## 5. HTTPS local
 
 O Nginx serve o frontend e a API por HTTPS em `https://127.0.0.1:8443`; a porta HTTP
-`8080` redireciona para HTTPS. Para desenvolvimento local, cada pessoa deve gerar o seu
-próprio certificado com `mkcert`; não partilhe nem faça commit da chave privada. No Windows,
+`8080` redireciona para HTTPS.
+
+Se a pasta `docker/nginx/certs` estiver vazia (como num PC acabado de clonar), o próprio contentor
+do Nginx cria um certificado autoassinado ao arrancar; o browser mostra um aviso que basta aceitar.
+Para não ter o aviso, gere o seu próprio certificado com `mkcert` (apague antes o `cert.pem` e o
+`key.pem` autoassinados e reinicie o Nginx); um certificado já presente nunca é substituído.
+Não partilhe nem faça commit da chave privada. No Windows,
 instale o `mkcert` (por exemplo,
 `winget install --id FiloSottile.mkcert -e`) e, a partir desta pasta `Infraestrutura`, execute:
 
@@ -146,7 +165,7 @@ computador. Os certificados e a chave são ignorados pelo Git. O certificado é 
 torna o site publicamente confiável nem deve ser copiado para outros computadores ou
 dispositivos móveis.
 
-Depois de configurar o `.env` e gerar os certificados:
+Para arrancar (ou aplicar alterações):
 
 ```powershell
 docker compose up -d --build --wait
@@ -372,6 +391,7 @@ replicação não substitui backups, porque os erros lógicos também são repli
 |---|---|---|
 | nginx | 80 | `127.0.0.1:8080` (configurável no `.env`; redireciona para HTTPS) |
 | nginx | 443 | `127.0.0.1:8443` |
+| frontend1 / frontend2 | 80 | não |
 | servidor1 / servidor2 | 8080 | não |
 | db-primary / db-replica | 5432 | não (só com `compose.debug.yaml`: `127.0.0.1:15432/15433`) |
 | pgadmin | 80 | só com `compose.debug.yaml`: `127.0.0.1:5050` |
@@ -385,6 +405,13 @@ replicação não substitui backups, porque os erros lógicos também são repli
 - Replicação só aceite da sub-rede Docker (`pg_hba`: `host replication replicator samenet scram-sha-256`).
 - Redis com password, `protected-mode`, e `FLUSHALL`/`FLUSHDB`/`DEBUG` desativados.
 - Sem IPs fixos: os serviços comunicam por nome (DNS do Docker).
+- TLS só 1.2 e 1.3; o nginx não revela a versão (`server_tokens off`).
+- Cabeçalhos de segurança em todas as respostas (`docker/nginx/cabecalhos-seguranca.conf`):
+  `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`.
+- O site tem uma Content-Security-Policy que só deixa correr scripts do próprio site. O script
+  do tema no `<head>` das páginas é autorizado pelo hash `sha256-…` no `default.conf`: se esse
+  script mudar, recalcule o hash (o browser indica o valor certo na consola).
+- Sem HSTS, de propósito: em `localhost` forçaria HTTPS noutros serviços locais (ex.: pgAdmin).
 
 ---
 
@@ -395,15 +422,18 @@ replicação não substitui backups, porque os erros lógicos também são repli
   corresponde ao código atual).
 - As instâncias recebem as variáveis `DATABASE_*`, `APP_INSTANCE` e `JWT_SECRET`, que tem
   de ser igual em ambas para um token valer em qualquer uma.
-- O nginx serve as páginas do frontend e encaminha `/api/` para as instâncias, sem o
-  prefixo: `/api/eleicoes` chega à API como `/eleicoes`.
+- O nginx encaminha as páginas para o `frontend1` (ou para o `frontend2`, se o principal
+  falhar) e `/api/` para as instâncias, sem o prefixo: `/api/eleicoes` chega à API como `/eleicoes`.
+- Se um ficheiro do frontend for substituído (`git pull`/`checkout`) com o site a correr e
+  aparecer um erro, recarregue os frontends:
+  `docker exec trustvote-frontend1 nginx -s reload` e `docker exec trustvote-frontend2 nginx -s reload`.
 - O browser chama o nginx, nunca as instâncias diretamente. Ao abrir pelo nginx, o frontend
   usa sempre a API na mesma origem (`/api`).
 - As instâncias são stateless: os tokens são JWT, não há sessão em memória.
 
 ### CORS
 
-Frontend e API são servidos pelo nginx na mesma origem, por isso o browser não precisa de
+Frontend e API chegam ao browser pelo mesmo nginx, na mesma origem, por isso o browser não precisa de
 CORS. O backend só autoriza, por omissão, `https://127.0.0.1:8443` e `https://localhost:8443`
 (`CORS_ORIGINS`, ver [`../Backend/README.md`](../Backend/README.md)).
 
