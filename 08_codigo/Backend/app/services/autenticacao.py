@@ -30,6 +30,7 @@ from app.services import estudante_inscrito as servico_inscritos
 _hasher = PasswordHash.recommended()
 
 # Mensagem que o frontend reconhece para mostrar o campo do código.
+CODIGO_2FA_EM_FALTA = "Indique o código da aplicação autenticadora."
 
 
 class DadosJaExistemError(Exception):
@@ -84,6 +85,9 @@ def autenticar_utilizador(sessao: Session, dados: LoginPedido) -> Utilizador:
     A mesma mensagem de erro serve para todos os casos, para não revelar se o
     email existe. Depois de LOGIN_TENTATIVAS falhas seguidas, o email fica
     bloqueado durante LOGIN_JANELA_SEGUNDOS (contado no Redis).
+
+    Com a autenticação de dois fatores ativa, a password certa não chega: é
+    preciso também um código válido da aplicação autenticadora.
     """
     if cache.login_bloqueado(dados.email):
         raise MuitasTentativasError(
@@ -98,6 +102,13 @@ def autenticar_utilizador(sessao: Session, dados: LoginPedido) -> Utilizador:
     ):
         cache.registar_falha_login(dados.email)
         raise CredenciaisInvalidasError("E-mail ou palavra-passe incorretos.")
+
+    if utilizador.totp_ativo and utilizador.totp_secret:
+        if not dados.codigo:
+            raise CredenciaisInvalidasError(CODIGO_2FA_EM_FALTA)
+        if not totp_seguranca.verificar_codigo(utilizador.totp_secret, dados.codigo):
+            cache.registar_falha_login(dados.email)
+            raise CredenciaisInvalidasError("Código de autenticação inválido.")
 
     cache.limpar_falhas_login(dados.email)
     return utilizador

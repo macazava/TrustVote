@@ -417,6 +417,63 @@
     gap: var(--space-2);
 }
 
+/* Perfil da equipa: só a secção Segurança, sem índice lateral */
+.team-profile {
+    max-width: 960px;
+    margin-top: var(--space-8);
+}
+
+/* Autenticação de dois fatores: QR à esquerda, passos à direita */
+.settings-2fa {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--space-5);
+    margin-bottom: var(--space-4);
+}
+
+.settings-2fa-steps {
+    flex: 1 1 16rem;
+    min-width: 0;
+    margin: 0;
+    padding-left: var(--space-5);
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+}
+
+.settings-2fa-steps li + li {
+    margin-top: var(--space-2);
+}
+
+.settings-2fa-steps .mono {
+    color: var(--color-text);
+    overflow-wrap: anywhere;
+}
+
+/* "Abrir na aplicação autenticadora": só em ecrãs tácteis (no computador lê-se o QR) */
+.settings-2fa-app {
+    display: none;
+}
+
+@media (pointer: coarse) {
+    .settings-2fa-app {
+        display: inline-flex;
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+.settings-2fa-help {
+    margin: 0 0 var(--space-4);
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+}
+
+.settings-2fa-code {
+    max-width: 16rem;
+    margin: 0 0 var(--space-2);
+}
+
 /* Tempo de sessão já passado */
 .settings-progress {
     height: 4px;

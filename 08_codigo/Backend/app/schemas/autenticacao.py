@@ -68,6 +68,8 @@ class LoginPedido(BaseModel):
 
     email: str = Field(min_length=5, max_length=255, pattern=EMAIL_PATTERN)
     password: str = Field(min_length=8, max_length=128)
+    # Só é pedido a quem tem a autenticação de dois fatores ativa.
+    codigo: str | None = Field(default=None, pattern=r"^[0-9]{6}$")
 
 
 class TokenResposta(BaseModel):

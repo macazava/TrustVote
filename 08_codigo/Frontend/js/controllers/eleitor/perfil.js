@@ -43,6 +43,9 @@
     abrir.addEventListener("click", () => mostrar(true));
     el.querySelector("[data-password-cancel]").addEventListener("click", () => mostrar(false));
 
+    // ===== Autenticação de dois fatores (controllers/comum/dois-fatores.js) =====
+    TV.twoFactor.wire(el, () => (voter.renderProfile(), panel("profile")));
+
     // ===== Preferências (o modo escuro é tratado por TrustVote.prefs para todos os botões) =====
     el.querySelectorAll("[data-pref]").forEach((b) =>
       b.addEventListener("click", () => TV.prefs.save({ [b.dataset.pref]: !TV.prefs.read()[b.dataset.pref] }))

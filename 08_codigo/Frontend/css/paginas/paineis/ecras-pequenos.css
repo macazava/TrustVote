@@ -49,8 +49,22 @@
         gap: 6px;
     }
 
+    /* O avatar fica visível: é o botão que abre o Perfil (palavra-passe, dois fatores, sessão) */
     .user-chip {
-        display: none;
+        margin-right: 0;
+    }
+}
+
+/* Telemóveis estreitos: só o logótipo, para o avatar e os botões caberem na mesma linha */
+@media (max-width: 400px) {
+    /* Escondido só à vista: o link continua a dizer "TrustVote" aos leitores de ecrã */
+    .dashboard-header .brand > span:not(.brand-mark) {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
     }
 
     .admin-metrics {

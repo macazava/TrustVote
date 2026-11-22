@@ -41,6 +41,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     results: team.renderResults,
     messages: team.renderMessages,
     audit: team.renderAudit,
+    profile: team.renderProfile,
   };
   Object.entries(loaders).forEach(([name, load]) => ui.mount(panel(name), load));
 

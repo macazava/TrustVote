@@ -25,7 +25,9 @@
     <script defer src="../js/controllers/comum/validacao.js"></script>
     <script defer src="../js/models/resultados.js"></script>
     <!-- View: desenho do HTML -->
+    <script defer src="../js/views/qr.js"></script>
     <script defer src="../js/views/palavra-passe.js"></script>
+    <script defer src="../js/views/dois-fatores.js"></script>
     <script defer src="../js/views/graficos.js"></script>
     <script defer src="../js/views/equipa/visao-geral.js"></script>
     <script defer src="../js/views/equipa/eleicoes.js"></script>
@@ -33,6 +35,7 @@
     <script defer src="../js/views/equipa/resultados.js"></script>
     <script defer src="../js/views/equipa/auditoria-e-configuracao.js"></script>
     <script defer src="../js/views/equipa/mensagens.js"></script>
+    <script defer src="../js/views/equipa/perfil.js"></script>
     <!-- Controller: o que acontece em cada página -->
     <script defer src="../js/controllers/comum/menu.js"></script>
     <script defer src="../js/controllers/comum/paineis.js"></script>
@@ -40,6 +43,7 @@
     <script defer src="../js/controllers/comum/tabelas.js"></script>
     <script defer src="../js/controllers/comum/pagina.js"></script>
     <script defer src="../js/controllers/comum/palavra-passe.js"></script>
+    <script defer src="../js/controllers/comum/dois-fatores.js"></script>
     <script defer src="../js/controllers/comum/descarregar.js"></script>
     <script defer src="../js/controllers/equipa/visao-geral.js"></script>
     <script defer src="../js/controllers/equipa/eleicoes.js"></script>
@@ -48,6 +52,7 @@
     <script defer src="../js/controllers/equipa/resultados.js"></script>
     <script defer src="../js/controllers/equipa/auditoria-e-configuracao.js"></script>
     <script defer src="../js/controllers/equipa/mensagens.js"></script>
+    <script defer src="../js/controllers/equipa/perfil.js"></script>
     <script defer src="../js/controllers/equipa/arranque.js"></script>
     <script defer src="../js/motion.js"></script>
 </head>
@@ -81,7 +86,7 @@
         </nav>
 
         <div class="panel-user">
-            <span class="user-chip" data-user-chip></span>
+            <button class="user-chip" type="button" data-user-chip data-view="profile" data-title="Perfil" aria-label="O meu perfil"></button>
             <button class="logout-button" type="button" data-palette aria-label="Pesquisa rápida (Ctrl+K)"
                 title="Pesquisa rápida (Ctrl+K)"><svg class="icon" aria-hidden="true">
                     <use href="#i-search"></use>
@@ -125,6 +130,9 @@
 
             <!-- AUDITORIA -->
             <section class="view-panel" data-panel="audit"></section>
+
+            <!-- PERFIL (abre no avatar do topo; preenchido por controllers/equipa/perfil.js) -->
+            <section class="view-panel" data-panel="profile"></section>
 
         </main>
     </div>

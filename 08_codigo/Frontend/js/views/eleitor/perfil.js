@@ -102,8 +102,8 @@
       <p class="settings-foot">Os comprovativos de cada voto estão em <button class="link-button" type="button" data-go="receipts">Recibos</button>.</p>`
     );
 
-  // ===== Segurança: palavra-passe (o formulário abre na própria linha) =====
-  const security = () =>
+  // ===== Segurança: palavra-passe e autenticação de dois fatores (os formulários abrem na própria linha) =====
+  const security = (user) =>
     section(
       "seguranca",
       "Segurança",
@@ -130,6 +130,7 @@
             </div>
           </form>
         </div>
+        ${TV.twoFactorView.row(user)}
         ${row("O seu voto", "Secreto: o voto é guardado sem ligação à sua conta.", '<a class="link-button" href="privacidade.html">Privacidade</a>')}
       </div>`
     );
@@ -184,7 +185,7 @@
       <div class="settings-content">
         ${account(d.user)}
         ${participation(d.lista, d.numeros)}
-        ${security()}
+        ${security(d.user)}
         ${preferences()}
         ${sessionSection(d.claims)}
       </div>

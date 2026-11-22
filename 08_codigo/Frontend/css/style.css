@@ -22,6 +22,7 @@
 
 /* Página inicial (e secções editoriais de "Como funciona") */
 @import url("paginas/inicio.css");
+@import url("paginas/inicio-destaque.css");
 
 /* Páginas com menu lateral (Eleições, Listas, Ajuda…) */
 @import url("paginas/seccoes/menu-lateral.css");
@@ -55,3 +56,6 @@
 
 /* Grelha das páginas (classes de colunas usadas no HTML) */
 @import url("base/grelha.css");
+
+/* Acabamento de todo o site: leitura, toque e movimento (sem mudar cores) */
+@import url("base/acabamento.css");

@@ -160,6 +160,13 @@
               </span>
             </label>
 
+            <!-- Só aparece quando a conta tem a autenticação de dois fatores ativa (autenticacao.js) -->
+            <label id="code-field" hidden>
+              Código de autenticação
+              <input name="codigo" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6"
+                title="Os 6 dígitos da aplicação autenticadora" placeholder="123456">
+            </label>
+
             <label id="confirm-field" hidden>
               Confirmar palavra-passe
               <span class="password-field">

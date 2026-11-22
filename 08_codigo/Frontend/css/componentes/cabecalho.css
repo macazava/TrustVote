@@ -351,14 +351,27 @@
         clip-path: none;
     }
 
-    .header-icon-button {
+    /* "Modo escuro" igual a "Área da equipa": linha inteira, ícone e texto lado a lado.
+       O seletor com .header-actions ganha à regra dos ecrãs tácteis (botão de 44 px), que
+       no telemóvel deixava o texto a sair da caixa. */
+    .header-actions .header-icon-button {
         display: inline-flex;
+        align-items: center;
         justify-content: flex-start;
-        gap: var(--space-2);
+        gap: 8px;
         width: 100%;
-        height: 48px;
+        height: auto;
+        min-height: 44px;
         padding: 0 var(--space-4);
+        border-color: var(--color-border-strong);
+        color: var(--color-text);
         font-size: var(--text-base);
+        font-weight: 600;
+    }
+
+    .header-actions .header-icon-button .icon {
+        color: var(--color-brand);
+        font-size: 16px;
     }
 
     .header-vote {
