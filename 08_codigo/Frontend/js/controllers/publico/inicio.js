@@ -52,6 +52,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const eleicao = resumo && resumo.eleicao;
     const pill = hub.querySelector(".status-pill");
     hub.querySelector("[data-retry]")?.remove();
+    // Sem eleição pública não há participação para mostrar: o bloco fica escondido (em vez de 0%)
+    const progresso = hub.querySelector(".hub-progress");
+    if (progresso) progresso.hidden = !eleicao;
     if (eleicao) {
       pill.outerHTML = TV.blocks.stateBadge(eleicao.estado);
       hub.querySelector("h3").textContent = eleicao.titulo;
@@ -75,6 +78,8 @@ document.addEventListener("DOMContentLoaded", () => {
         });
       }
     }
+    // js/efeitos.js anima a participação e mostra a próxima eleição e as fases
+    document.dispatchEvent(new CustomEvent("trustvote:cartao-eleicao", { detail: { resumo, online } }));
   }
 
   // ===== Pedido à API (repete-se com "Tentar novamente") =====

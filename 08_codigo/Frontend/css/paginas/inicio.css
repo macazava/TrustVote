@@ -93,16 +93,6 @@
     border-radius: var(--radius-lg);
 }
 
-/* Linha fina deslocada por trás da fotografia (moldura editorial) */
-.hero-figure::before {
-    position: absolute;
-    z-index: -1;
-    inset: 18px -14px 34px 18px;
-    border: 1px solid var(--color-brand-muted);
-    border-radius: var(--radius-lg);
-    content: "";
-}
-
 .hero-figure figcaption {
     margin-top: var(--space-5);
     padding-left: var(--space-4);

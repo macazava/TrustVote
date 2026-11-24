@@ -31,6 +31,7 @@
   <script defer src="../js/controllers/comum/menu.js"></script>
   <script defer src="../js/controllers/comum/pagina.js"></script>
   <script defer src="../js/controllers/publico/inicio.js"></script>
+  <script defer src="../js/efeitos.js"></script>
   <script defer src="../js/motion.js"></script>
 </head>
 
@@ -123,6 +124,8 @@
             </div>
             <h3 data-skeleton>A carregar…</h3>
             <p data-hub-copy data-skeleton>A obter os dados da eleição…</p>
+            <!-- Próxima eleição (contagem decrescente) e fases: preenchido por js/efeitos.js -->
+            <div class="hub-context" data-hub-context hidden></div>
             <div class="hero-actions">
               <a class="button button-outline" href="listas.html">Ver listas</a>
               <a class="text-link" href="resultados.html">Ver resultados <svg class="icon" aria-hidden="true">
@@ -130,10 +133,10 @@
                 </svg></a>
             </div>
           </div>
-          <div class="hub-progress">
-            <div><small>PARTICIPAÇÃO</small><b data-hub-turnout data-skeleton>00,0%</b></div>
+          <div class="hub-progress" aria-live="polite">
+            <div><small>PARTICIPAÇÃO</small><b data-hub-turnout data-skeleton>0,0%</b></div>
             <div class="bar"><i data-hub-bar style="width:0%"></i></div>
-            <small data-hub-votes data-skeleton>00 votos registados</small>
+            <small data-hub-votes data-skeleton>0 votos registados</small>
           </div>
         </article>
       </div>

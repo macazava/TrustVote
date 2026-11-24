@@ -1,4 +1,4 @@
-/* Controller · alterar a palavra-passe (perfil do eleitor) */
+/* Controller · alterar a palavra-passe (Perfil do eleitor e da equipa) */
 (function () {
   "use strict";
 
@@ -25,6 +25,6 @@
     });
   }
 
-  // As áreas usam password.card (desenho) e password.wire (comportamento)
-  TV.password = { card: TV.passwordView.card, wire };
+  // Os Perfis desenham o formulário [data-password-form] e ligam-no com password.wire
+  TV.password = { wire };
 })();

@@ -22,7 +22,7 @@
 
 /* Página inicial (e secções editoriais de "Como funciona") */
 @import url("paginas/inicio.css");
-@import url("paginas/inicio-destaque.css");
+@import url("paginas/inicio-efeitos.css");
 
 /* Páginas com menu lateral (Eleições, Listas, Ajuda…) */
 @import url("paginas/seccoes/menu-lateral.css");

@@ -19,7 +19,7 @@
 
 .press-intro {
     padding-bottom: var(--space-8);
-    border-bottom: 3px double var(--color-rule-strong);
+    border-bottom: 1px solid var(--color-rule-strong);
 }
 
 .press-intro h1 {
