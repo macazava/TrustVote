@@ -15,3 +15,6 @@ PyJWT==2.7.0
 pwdlib[argon2]==0.3.1
 # Autenticação de dois fatores (códigos TOTP, RFC 6238)
 pyotp==2.9.0
+
+# IA: previsão de percentagem de votos por lista (regressão linear)
+scikit-learn>=1.7,<2
