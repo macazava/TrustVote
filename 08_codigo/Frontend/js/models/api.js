@@ -90,10 +90,5 @@
       listar: () => get("/contactos"),
       marcar: (id, lida) => patch(`/contactos/${id}`, { lida }),
     },
-
-    // Previsão IA (apenas administradores)
-    ia: {
-      previsaoProxima: () => get("/ia/previsao-proxima"),
-    },
   };
 })();

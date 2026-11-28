@@ -26,18 +26,10 @@
     const el = panel("results");
     clearInterval(relogio);
     const lista = await api.eleicoes.listar();
-    const aDecorrer = lista.filter((e) => e.estado === "em_curso");
-    const anteriores = lista.filter((e) => e.estado === "encerrada");
-    const todas = [...aDecorrer, ...anteriores];
-    const [detalhes, estatisticas, resultados, previsao] = await Promise.all([
-      Promise.all(todas.map((e) => api.eleicoes.detalhe(e.id).then(elections.view))),
-      Promise.all(todas.map((e) => attempt(api.votacao.estatisticas(e.id)))),
-      Promise.all(todas.map((e) => attempt(api.votacao.resultados(e.id)))),
-      attempt(api.ia.previsaoProxima()),
-    ]);
-    const dados = detalhes.map((e, i) => ({ e, stats: estatisticas[i].data, rondas: resultados[i].data || [], erro: resultados[i].error }));
-    const atuais = dados.slice(0, aDecorrer.length);
-    // Histórico da mais antiga para a mais recente (o gráfico de colunas lê-se da esquerda para a direita)
+    const visiveis = lista.filter((e) => ["em_curso", "encerrada"].includes(e.estado));
+    const dados = await Promise.all(visiveis.map(carregar));
+
+    // Ao vivo primeiro, depois as encerradas da mais recente para a mais antiga (a mesma ordem de Candidatos)
     const inicio = (d) => Date.parse(d.e.inicio || d.e.data_criacao);
     const itens = elections.byRecent(dados, (d) => d.e);
     // Comparação histórica: encerradas, da mais antiga para a mais recente
@@ -48,7 +40,9 @@
     el.innerHTML = TV.teamView.resultsPage(itens, historico, escolhida);
     if (!itens.length) return;
 
-    el.innerHTML = TV.teamView.resultsPage(atuais, historico, previsao.data);
+    const board = el.querySelector("[data-results-board]");
+    const tabs = [...el.querySelectorAll("[data-result-election]")];
+    const atual = () => itens.find((d) => d.e.id === escolhida);
 
     function desenhar() {
       const d = atual();

@@ -192,50 +192,5 @@
       )}
     </article>`;
 
-  const emptyCard = (titulo, texto) => `<article class="dash-card">${ui.empty(titulo, texto)}</article>`;
-
-  const predictionCard = (previsao) => {
-    if (!previsao) return "";
-    if (!previsao.disponivel) {
-      return `
-        <article class="dash-card">
-          ${cardHead("PREVISÃO IA", "Estimativa para a próxima eleição")}
-          <div class="empty-box">${escapeHtml(previsao.aviso || "Previsão indisponível de momento.")}</div>
-        </article>`;
-    }
-    const max = Math.max(1, ...previsao.previsoes.map((p) => p.percentagem_prevista));
-    const meta = `<div class="row-actions">${previsao.erro_medio_abs != null ? `<span class="model-tag">Erro médio (MAE): ${number(previsao.erro_medio_abs)} p.p.</span>` : ""}<span class="model-tag">${number(previsao.eleicoes_analisadas)} eleições analisadas</span></div>`;
-    return `
-      <article class="dash-card">
-        ${cardHead("PREVISÃO IA", "Estimativa para a próxima eleição", meta)}
-        ${previsao.eleicao_base_titulo ? `<p class="muted">Projeção baseada nas listas de "${escapeHtml(previsao.eleicao_base_titulo)}" (apenas uso interno da equipa).</p>` : ""}
-        ${previsao.aviso ? `<p class="notice">${TV.icon("circle-alert")} ${escapeHtml(previsao.aviso)}</p>` : ""}
-        <div class="bar-chart" role="img" aria-label="Previsão de percentagem de votos por lista">
-          ${previsao.previsoes
-            .map(
-              (p) => `
-              <div class="bar-chart-row" title="${escapeHtml(`${p.lista}: ${percent(p.percentagem_prevista)}`)}">
-                <span class="bar-chart-label"><b>${escapeHtml(p.lista)}</b></span>
-                <span class="bar-chart-track"><i style="width:${(p.percentagem_prevista / max) * 100}%"></i></span>
-                <span class="bar-chart-value"><b>${percent(p.percentagem_prevista)}</b>${p.percentagem_anterior != null ? `<small>anterior: ${percent(p.percentagem_anterior)}</small>` : ""}</span>
-              </div>`
-            )
-            .join("")}
-        </div>
-      </article>`;
-  };
-
-  const resultsPage = (atuais, historico, previsao) => `
-    ${head("APURAMENTO", "Resultados", "Votos por candidato e por lista, na eleição a decorrer e nas eleições anteriores.")}
-    <h2 class="results-section-title">A decorrer</h2>
-    ${atuais.length
-      ? atuais.map((d) => electionCard(d, true)).join("")
-      : emptyCard("Nenhuma eleição a decorrer", "Os resultados provisórios aparecem quando uma votação abre.")}
-    <h2 class="results-section-title">Histórico</h2>
-    ${historico.length
-      ? `${participationCard(historico)}${historico.slice().reverse().map((d) => electionCard(d, false)).join("")}`
-      : emptyCard("Ainda não há eleições encerradas")}
-    ${previsao ? `<h2 class="results-section-title">Análise preditiva</h2>${predictionCard(previsao)}` : ""}`;
-
-  Object.assign((TV.teamView = TV.teamView || {}), { resultsPage, integrityResult });
+  Object.assign((TV.teamView = TV.teamView || {}), { resultsPage, resultsBoard, integrityResult });
 })();
