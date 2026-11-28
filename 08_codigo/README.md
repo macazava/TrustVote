@@ -44,19 +44,22 @@ dá o essencial para arrancar.
 
 ```text
                                   ┌── HTTP :8080 ──301──┐
-browser ── HTTPS :8443 ─────────►│ nginx               │
+browser ── nginx   ─────────►    │ nginx               │
   │                              │ TLS + frontend      │
-  │                              │ /api: balanceamento│
+  │                              │ /api: balanceamento │
   │                              └─────────┬───────────┘
   │                                        │
   │                              ┌─────────┴─────────┐
   │                              ▼                   ▼
-  │                         servidor1            servidor2
-  │                              └─────────┬─────────┘
-  │                                        ▼
-  │                          PostgreSQL primário ──WAL──► réplica
-  │                                  ▲
-  │                               monitor
+  │                          Backend1             Backend2
+  │                              ┌─────────┴─────────┐
+  │                              ▼                   ▼
+  │                  
+  │                    PostgreSQL primária──WAL    PostgreSQL secundária──WAL
+  │                           └─────────┬───────────┘
+  │                                     ▼
+  │                                   monitor                          
+  │                                                                     
   │
   └── Redis (logout imediato, limite de tentativas de login, mensagens ao vivo)
 ```

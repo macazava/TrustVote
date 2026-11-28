@@ -164,3 +164,15 @@ def contar_envio(nome: str, janela: int) -> int:
 
     return int(_executar(operacao, 0) or 0)
 
+
+# ===== Cache genérica JSON (ex.: previsões IA partilhadas entre réplicas) =====
+def obter_json(chave: str) -> str | None:
+    """Lê um payload JSON do Redis; devolve None se não existir ou se o Redis falhar."""
+    return _executar(lambda r: r.get(chave))
+
+
+def guardar_json(chave: str, valor: str, segundos: int = 300) -> None:
+    """Guarda um payload JSON no Redis com TTL (segundos)."""
+    if segundos > 0:
+        _executar(lambda r: r.set(chave, valor, ex=segundos))
+
