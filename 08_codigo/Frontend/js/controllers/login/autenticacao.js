@@ -6,6 +6,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const message = form.querySelector(".form-message");
   const confirmField = document.querySelector("#confirm-field");
+  const codeField = document.querySelector("#code-field");
   const registerLink = form.querySelector(".register-link");
   const loginLink = form.querySelector("[data-login-link]");
   const serverStatus = document.querySelector("[data-server-status]");
@@ -14,11 +15,26 @@ document.addEventListener("DOMContentLoaded", () => {
   const role = () => (document.querySelector(".role-switch .active") || {}).dataset?.role || "eleitor";
   const isRegister = () => !confirmField.hidden;
 
+  // ===== Autenticação de dois fatores =====
+  // Resposta do servidor quando a conta tem 2FA e o código não foi enviado
+  // (CODIGO_2FA_EM_FALTA em Backend/app/services/autenticacao.py).
+  const CODIGO_EM_FALTA = "Indique o código da aplicação autenticadora.";
+
+  function pedirCodigo(mostrar) {
+    codeField.hidden = !mostrar;
+    form.elements.codigo.required = mostrar;
+    if (!mostrar) form.elements.codigo.value = "";
+  }
+
+  // Outro e-mail pode ser de uma conta sem 2FA: o campo só volta se o servidor o pedir
+  form.elements.email.addEventListener("input", () => pedirCodigo(false));
+
   // ===== Links entre "iniciar sessão" e "criar conta" =====
   function sync() {
     const team = role() === "equipa";
     registerLink.hidden = isRegister() || team;
     loginLink.hidden = !isRegister();
+    if (isRegister()) pedirCodigo(false);
   }
 
   document.querySelectorAll("[data-role], [data-mode]").forEach((button) => button.addEventListener("click", sync));
@@ -43,7 +59,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // ===== Sessão já iniciada =====
   const claims = session.claims();
-  if (claims) {
+  if (claims && params.get("area") === "equipa" && claims.perfil !== "administrador") {
+    // Eleitor com sessão aberta a tentar entrar na área da equipa: pode terminar a sessão aqui mesmo
+    ui.message(message, "");
+    message.innerHTML = `Está ligado como eleitor · <button class="link-button" type="button" data-end-session>Terminar sessão</button>`;
+    message.querySelector("[data-end-session]").addEventListener("click", () => {
+      // Avisa o servidor (sem esperar mais de 1,5 s) e fica nesta página, pronta para a conta da equipa
+      Promise.race([api.auth.logout().catch(() => { }), new Promise((ok) => setTimeout(ok, 1500))]).then(() => {
+        session.clear();
+        window.location.reload();
+      });
+    });
+  } else if (claims) {
     const panel = claims.perfil === "administrador" ? "equipa.html" : "eleitor.html";
     ui.message(message, "");
     message.innerHTML = `Já tem sessão iniciada. <a href="${panel}">Continuar para a sua área ${window.TrustVote.icon("arrow-right")}</a>`;
@@ -84,10 +111,20 @@ document.addEventListener("DOMContentLoaded", () => {
           });
         }
         const dados = { email, password };
+        if (!codeField.hidden) dados.codigo = form.elements.codigo.value.trim();
         session.save(await api.auth.login(dados), remember);
       });
     } catch (error) {
       aEnviar = false;
+      if (error.message === CODIGO_EM_FALTA) {
+        pedirCodigo(true);
+        form.elements.codigo.focus();
+        return ui.message(
+          message,
+          "Esta conta tem autenticação de dois fatores. Introduza o código de 6 dígitos da aplicação autenticadora."
+        );
+      }
+      if (!codeField.hidden) form.elements.codigo.select();
       return ui.message(message, error.message);
     }
 

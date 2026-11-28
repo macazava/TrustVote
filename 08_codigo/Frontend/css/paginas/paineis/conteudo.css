@@ -1,10 +1,10 @@
-/* Áreas do eleitor e da equipa: conteúdo e cartão da eleição */
+/* Áreas do eleitor e da equipa: conteúdo, cabeçalho de cada separador, credencial, passos e ajuda */
 
 /* ===== Conteúdo ===== */
 .dashboard-content {
     width: min(var(--panel-width), calc(100% - 48px));
     margin: auto;
-    padding: 50px 0 70px;
+    padding: var(--space-12) 0 var(--space-20);
 }
 
 .dashboard-wrap:not(.is-ready) .dashboard-content {
@@ -19,44 +19,87 @@
     display: block;
 }
 
-.dashboard-content h1 {
-    margin: 8px 0 10px;
-    color: var(--color-heading);
-    font-size: 2.75rem;
-    font-weight: 600;
-    letter-spacing: -0.02em;
-}
-
-body[data-page="admin"] .dashboard-content h1 {
-    color: var(--color-text);
-    font-weight: 700;
-    letter-spacing: -0.02em;
-}
-
-.dashboard-content .muted {
-    font-size: var(--text-lg);
-}
-
+/* Cabeçalho de cada separador: eyebrow da área, título grande, texto e ação à direita */
 .page-head {
     display: flex;
+    flex-wrap: wrap;
     align-items: end;
     justify-content: space-between;
-    gap: 20px;
+    gap: var(--space-5) var(--space-8);
+    position: relative;
+    padding-bottom: var(--space-6);
 }
 
+/* Linha inferior em gradiente: forte à esquerda, a desvanecer para a direita */
+.page-head::after {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 1px;
+    background: linear-gradient(90deg, var(--color-rule-strong), var(--color-rule) 45%, transparent);
+    content: "";
+}
+
+/* Eyebrow da área em pílula, com ponto verde (o ponto é um gradiente radial no fundo) */
+.page-head>div:first-child::before {
+    display: inline-flex;
+    width: fit-content;
+    align-items: center;
+    margin-bottom: var(--space-4);
+    padding: 4px 12px 4px 24px;
+    border: 1px solid color-mix(in srgb, var(--color-brand) 18%, transparent);
+    border-radius: var(--radius-full);
+    background:
+        radial-gradient(circle at 13px 50%, var(--color-indicator) 3.5px, transparent 4px),
+        var(--color-brand-soft);
+    color: var(--color-brand);
+    content: "ÁREA DO ELEITOR";
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: var(--tracking-eyebrow);
+    line-height: 1.4;
+}
+
+body[data-page~="admin"] .page-head>div:first-child::before {
+    content: "ÁREA DA EQUIPA";
+}
+
+/* O mesmo título nas duas áreas */
+.dashboard-content h1 {
+    margin: 0 0 var(--space-2);
+    color: var(--color-heading);
+    font-size: clamp(2rem, 1.5rem + 1.6vw, 2.6rem);
+    line-height: 1.08;
+}
+
+.dashboard-content .page-head .muted {
+    max-width: 62ch;
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: var(--text-base);
+}
+
+.page-head .field-label {
+    margin: 0;
+}
+
+/* Credencial eleitoral (visão geral do eleitor): selo discreto com ponto verde */
 .badge-card {
     display: flex;
     align-items: center;
     gap: 14px;
-    padding: 14px 18px;
-    border: 1px solid var(--color-border);
+    padding: 12px 16px;
+    border: 1px solid var(--card-border);
     background: var(--color-surface);
+    box-shadow: var(--card-shadow);
 }
 
 .badge-card small {
     display: block;
     color: var(--color-text-muted);
-    font-size: var(--text-xs);
+    font-size: 0.6875rem;
+    font-weight: 600;
     letter-spacing: 0.06em;
 }
 
@@ -68,21 +111,23 @@ body[data-page="admin"] .dashboard-content h1 {
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: var(--color-brand);
+    background: var(--color-brand-fill);
+    box-shadow: 0 0 0 3px var(--color-focus-ring);
 }
 
+/* Passos (boletim e eleição em destaque) */
 .steps-track {
     display: flex;
     align-items: center;
     gap: 16px;
-    padding: 18px 28px;
-    border-top: 1px solid var(--color-border);
-    background: var(--color-surface-sunken);
+    padding: 16px 28px;
+    border-top: 1px solid var(--color-rule);
+    background: var(--color-bg-alt);
 }
 
 .steps-track>span {
     display: grid;
-    grid-template-columns: 30px auto;
+    grid-template-columns: 28px auto;
     align-items: center;
     gap: 0 10px;
     font-size: var(--text-xs);
@@ -94,18 +139,19 @@ body[data-page="admin"] .dashboard-content h1 {
     place-items: center;
     width: 28px;
     height: 28px;
-    border: 1px solid var(--color-border);
+    border: 1px solid var(--color-border-strong);
     border-radius: 50%;
     background: var(--color-surface);
     font-size: var(--text-xs);
     font-style: normal;
+    font-weight: 700;
 }
 
 .steps-track>span.is-done>i,
 .steps-track>span.is-current>i {
     border-color: var(--color-heading-fill);
     background: var(--color-heading-fill);
-    color: var(--color-on-dark);
+    color: var(--color-on-brand);
 }
 
 .steps-track b {
@@ -121,70 +167,91 @@ body[data-page="admin"] .dashboard-content h1 {
     height: 1px;
     margin: 0;
     border: 0;
-    background: var(--color-border);
+    background: var(--color-border-strong);
 }
 
-/* ===== Separador Ajuda do eleitor ===== */
-/* Atalhos: cartões clicáveis com ícone, título e uma frase */
+/* ===== Atalhos (visão geral e ajuda do eleitor): índice em linhas, ícones soltos ===== */
 .help-shortcuts {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--space-4);
+    gap: var(--space-3);
     margin-bottom: var(--space-6);
 }
 
 .help-shortcut {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
-    align-items: center;
+    align-items: start;
     gap: var(--space-3);
+    min-height: 104px;
     padding: var(--space-5);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius-card);
     background: var(--color-surface);
+    box-shadow: var(--card-shadow);
     color: var(--color-text);
     font: inherit;
     text-align: left;
     text-decoration: none;
-    box-shadow: var(--shadow-sm);
     cursor: pointer;
-    transition: border-color 0.15s, box-shadow 0.15s;
+    transition: transform var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out),
+        border-color var(--dur-fast) var(--ease-out);
 }
 
 .help-shortcut:hover {
     border-color: var(--color-brand-muted);
-    box-shadow: var(--shadow-md);
+    box-shadow: var(--card-shadow-hover);
+    transform: translateY(-2px);
 }
 
+.help-shortcut:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+    box-shadow: var(--ring), var(--card-shadow);
+}
+
+/* Ícone num quadrado suave, alinhado ao topo com o título */
 .help-shortcut-icon {
     display: grid;
+    width: 36px;
+    height: 36px;
     place-items: center;
-    width: 44px;
-    height: 44px;
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-control);
     background: var(--color-brand-soft);
     color: var(--color-brand);
-    font-size: var(--text-xl);
+    font-size: var(--text-lg);
+}
+
+.help-shortcut-go {
+    align-self: center;
 }
 
 .help-shortcut b {
     display: block;
-    font-size: var(--text-base);
+    overflow: hidden;
+    font-family: var(--font-heading);
+    font-size: var(--text-lg);
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
+/* Subtítulo: no máximo duas linhas */
 .help-shortcut small {
-    display: block;
-    margin-top: 2px;
+    display: -webkit-box;
+    margin-top: 4px;
     overflow: hidden;
     color: var(--color-text-muted);
     font-size: var(--text-xs);
     line-height: 1.45;
-    text-overflow: ellipsis;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
 }
 
 .help-shortcut-go {
     color: var(--color-text-subtle);
-    transition: transform 0.15s, color 0.15s;
+    transition: transform var(--dur-base) var(--ease-out), color var(--dur-fast) var(--ease-out);
 }
 
 .help-shortcut:hover .help-shortcut-go {
@@ -247,5 +314,33 @@ body[data-page="admin"] .dashboard-content h1 {
 @media (max-width: 1100px) {
     .help-shortcuts {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 560px) {
+    .help-shortcuts {
+        grid-template-columns: 1fr;
+    }
+
+    .steps-track {
+        padding-inline: 16px;
+        gap: 8px;
+    }
+
+    .steps-track b {
+        display: none;
+    }
+}
+
+/* Movimento reduzido: os atalhos não se mexem */
+@media (prefers-reduced-motion: reduce) {
+    .help-shortcut,
+    .help-shortcut-go {
+        transition: none;
+    }
+
+    .help-shortcut:hover,
+    .help-shortcut:hover .help-shortcut-go {
+        transform: none;
     }
 }

@@ -32,7 +32,6 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   // ===== Separadores =====
   wrap.classList.add("is-ready");
-  team.renderSettings();
 
   const loaders = {
     overview: team.renderOverview,
@@ -42,6 +41,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     results: team.renderResults,
     messages: team.renderMessages,
     audit: team.renderAudit,
+    profile: team.renderProfile,
   };
   Object.entries(loaders).forEach(([name, load]) => ui.mount(panel(name), load));
 

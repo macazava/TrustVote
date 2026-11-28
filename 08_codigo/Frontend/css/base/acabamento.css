@@ -1,0 +1,143 @@
+/* TrustVote · acabamento de todo o site (PC e telemóvel)
+
+   Completa o que já existe (animacoes.css, botoes.css) só com leitura, toque e movimento:
+   não muda nenhuma cor. Carregado no fim de style.css, para ganhar às regras dos componentes. */
+
+/* ===== Todos os ecrãs ===== */
+
+/* O iPhone não aumenta sozinho o texto ao rodar o ecrã */
+html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
+/* Títulos sem palavras soltas na última linha; parágrafos sem "órfãs" */
+h1,
+h2,
+h3,
+h4 {
+    text-wrap: balance;
+}
+
+p,
+li,
+dd {
+    text-wrap: pretty;
+}
+
+/* Saltos para âncoras (#secção) param abaixo do cabeçalho fixo, em vez de ficarem escondidos */
+[id] {
+    scroll-margin-top: calc(var(--header-h) + var(--space-4));
+}
+
+/* Botões de ícone: afundam ao clicar, como os botões normais (.button em botoes.css) */
+.header-util:active,
+.header-icon-button:active,
+.logout-button:active,
+.menu-toggle:active,
+.password-toggle:active,
+button.user-chip:active {
+    transform: translateY(1px) scale(0.97);
+}
+
+/* ===== Ecrãs tácteis (telemóvel e tablet) ===== */
+@media (pointer: coarse) {
+
+    /* Sem o retângulo cinzento do toque nem a espera de 300 ms pelo duplo toque */
+    a,
+    button,
+    summary,
+    label,
+    input,
+    select,
+    textarea,
+    [role="button"] {
+        -webkit-tap-highlight-color: transparent;
+        touch-action: manipulation;
+    }
+
+    /* Caixas de escolha maiores (o rótulo inteiro continua a ser a área de toque) */
+    .check-label input,
+    input[type="checkbox"],
+    input[type="radio"] {
+        width: 22px;
+        height: 22px;
+    }
+
+    /* Mostrar/esconder a palavra-passe: alvo de 44 px */
+    .password-toggle {
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    /* Separadores das áreas: o dedo desliza e o separador encaixa, sem parar a meio */
+    .panel-nav {
+        scroll-snap-type: x proximity;
+        scroll-padding-inline: var(--space-4);
+        overscroll-behavior-x: contain;
+    }
+
+    .panel-nav .panel-link {
+        scroll-snap-align: start;
+    }
+}
+
+/* ===== Telemóvel ===== */
+@media (max-width: 640px) {
+
+    /* Texto mínimo de 12 px (etiquetas que no computador têm 11 px) */
+    .vote-strip-text small,
+    .status-pill,
+    .news-tag {
+        font-size: 12px;
+    }
+
+    /* Avisos rápidos com a largura do ecrã, por cima da barra do iPhone */
+    .toast-host {
+        right: 12px;
+        bottom: calc(12px + env(safe-area-inset-bottom));
+        left: 12px;
+        max-width: none;
+    }
+
+    /* Janelas de confirmação como "folha" que sobe do fundo do ecrã, perto do polegar */
+    .confirm-dialog {
+        width: 100%;
+        max-width: 100%;
+        max-height: 85dvh;
+        margin: auto 0 0;
+        border-width: 1px 0 0;
+        border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .confirm-dialog form {
+        border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    }
+
+    .confirm-dialog[open] {
+        animation: tv-sheet-in 280ms var(--ease-out) both;
+    }
+}
+
+@keyframes tv-sheet-in {
+    from {
+        transform: translateY(100%);
+    }
+}
+
+/* ===== Quem pede menos movimento: sem afundar nem deslizar ===== */
+@media (prefers-reduced-motion: reduce) {
+    .confirm-dialog[open] {
+        animation: none;
+    }
+
+    .header-util:active,
+    .header-icon-button:active,
+    .logout-button:active,
+    .menu-toggle:active,
+    .password-toggle:active,
+    button.user-chip:active {
+        transform: none;
+    }
+}

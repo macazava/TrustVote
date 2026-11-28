@@ -27,7 +27,7 @@
     <script defer src="../js/views/recibo-pdf.js"></script>
     <script defer src="../js/controllers/comum/validacao.js"></script>
     <!-- View: desenho do HTML -->
-    <script defer src="../js/views/palavra-passe.js"></script>
+    <script defer src="../js/views/dois-fatores.js"></script>
     <script defer src="../js/views/graficos.js"></script>
     <script defer src="../js/views/eleitor/eleicoes.js"></script>
     <script defer src="../js/views/eleitor/visao-geral-e-boletim.js"></script>
@@ -42,6 +42,7 @@
     <script defer src="../js/controllers/comum/pagina.js"></script>
     <script defer src="../js/controllers/comum/agenda.js"></script>
     <script defer src="../js/controllers/comum/palavra-passe.js"></script>
+    <script defer src="../js/controllers/comum/dois-fatores.js"></script>
     <script defer src="../js/controllers/comum/descarregar.js"></script>
     <script defer src="../js/controllers/eleitor/eleicoes.js"></script>
     <script defer src="../js/controllers/eleitor/boletim.js"></script>
@@ -76,11 +77,11 @@
             <button class="panel-link" type="button" data-view="receipts">Recibos</button>
             <button class="panel-link" type="button" data-view="results">Resultados</button>
             <button class="panel-link" type="button" data-view="help">Ajuda</button>
-            <button class="panel-link" type="button" data-view="profile">Perfil</button>
         </nav>
 
         <div class="panel-user">
-            <span class="user-chip" data-user-chip></span>
+            <button class="user-chip" type="button" data-user-chip data-view="profile" data-title="Perfil"
+                aria-label="O meu perfil"></button>
             <button class="logout-button" type="button" data-palette aria-label="Pesquisa rápida (Ctrl+K)"
                 title="Pesquisa rápida (Ctrl+K)"><svg class="icon" aria-hidden="true">
                     <use href="#i-search"></use>

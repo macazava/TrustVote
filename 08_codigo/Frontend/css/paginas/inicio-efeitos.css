@@ -1,0 +1,325 @@
+/* Página inicial · efeitos e destaque (carregado depois de inicio.css; o JS está em js/efeitos.js)
+
+   Só usa as cores e variáveis que já existem em base/variaveis.css (as transparências são derivadas
+   do verde do site com color-mix), por isso funciona igual no modo escuro.
+   Para reverter: tirar o @import deste ficheiro em style.css e o <script> de efeitos.js em inicio.html.
+
+   Já existiam e não se repetem aqui: a seta que desliza 3 px nos botões e links (base/base.css), o pulso
+   "ao vivo" no estado "Votação aberta" (componentes/animacoes.css) e o vidro do cabeçalho
+   (componentes/cabecalho.css, classe .is-scrolled, que o efeitos.js passa a pôr a partir de 10 px). */
+
+
+/* === Efeitos: revelação ao scroll ===
+   O motion.js põe .tv-reveal/.tv-enter e .is-in (400 ms, ease-out); na página inicial sobe 16 px. */
+.js [data-page="home"] .tv-reveal,
+.js [data-page="home"] .tv-enter {
+    transform: translateY(16px);
+}
+
+.js [data-page="home"] .tv-reveal.is-in,
+.js [data-page="home"] .tv-enter.is-in {
+    transform: none;
+}
+
+
+/* === Efeitos: hover em cartões e botões (só com rato) ===
+   Usa a propriedade "translate" (independente de "transform"), para não chocar com a revelação ao scroll. */
+@media (hover: hover) and (pointer: fine) {
+
+    [data-page="home"] .button {
+        transition-property: background-color, border-color, color, box-shadow, transform, translate;
+    }
+
+    [data-page="home"] .button:hover {
+        translate: 0 -2px;
+        box-shadow: var(--shadow-lg);
+    }
+
+    /* Cartões: a garantia, o cartão da eleição e os avisos sobem 2–3 px com sombra suave */
+    .js [data-page="home"] :is(.hero-trust > li, .hub-card, .news-list > a),
+    .js [data-page="home"] :is(.hero-trust > li, .hub-card, .news-list > a).is-in {
+        transition: opacity var(--dur-slow) var(--ease-out) var(--tv-delay, 0ms),
+            transform var(--dur-slow) var(--ease-out) var(--tv-delay, 0ms),
+            translate var(--dur-base) var(--ease-out),
+            box-shadow var(--dur-base) var(--ease-out);
+    }
+
+    [data-page="home"] .hero-trust>li:hover,
+    [data-page="home"] .news-list>a:hover {
+        translate: 0 -3px;
+    }
+
+    [data-page="home"] .hub-card:hover {
+        translate: 0 -2px;
+        box-shadow: 0 2px 4px color-mix(in srgb, var(--color-brand-deep) 6%, transparent),
+            0 18px 40px -18px color-mix(in srgb, var(--color-brand-deep) 30%, transparent);
+    }
+}
+
+
+/* === Hero: gradiente radial subtil atrás do título (verde do site em baixa opacidade) === */
+.home-hero {
+    position: relative;
+    isolation: isolate;
+}
+
+.home-hero::before {
+    position: absolute;
+    z-index: -1;
+    top: 4%;
+    left: -12%;
+    width: min(760px, 70vw);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--color-brand) 9%, transparent), transparent);
+    content: "";
+    pointer-events: none;
+}
+
+/* Botão principal do hero: um pouco maior e com relevo */
+.hero-actions .button-primary {
+    min-height: 52px;
+    padding-inline: 26px;
+    box-shadow: var(--shadow-lg);
+}
+
+/* Fotografia com sombra suave */
+.hero-figure img {
+    box-shadow: var(--shadow-lg);
+}
+
+
+/* === Garantias: selos com ícone e mais presença (a cascata de 0,1 s vem do efeitos.js) === */
+.hero-trust li {
+    align-items: center;
+    gap: var(--space-4);
+}
+
+.hero-trust .icon {
+    flex: none;
+    box-sizing: content-box;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-top: 0;
+    padding: 11px;
+    border: 1px solid var(--color-brand-muted);
+    border-radius: 14px;
+    background: var(--color-brand-soft);
+}
+
+.hero-trust b {
+    font-size: var(--text-base);
+}
+
+.hero-trust small {
+    font-size: var(--text-sm);
+}
+
+
+/* === Eleição atual: cartão com relevo === */
+.hub-card {
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+}
+
+/* Contexto dentro do cartão (preenchido pelo efeitos.js) */
+.hub-context {
+    display: grid;
+    gap: var(--space-4);
+    margin-top: var(--space-3);
+}
+
+.hub-context[hidden] {
+    display: none;
+}
+
+/* Contagem decrescente para a próxima eleição */
+.hub-countdown-label {
+    margin: 0 0 calc(-1 * var(--space-2));
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+}
+
+.hub-countdown {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin: 0;
+}
+
+.hub-countdown span {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 76px;
+    padding: 10px 12px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-alt);
+}
+
+.hub-countdown b {
+    color: var(--color-heading);
+    font-family: var(--font-heading);
+    font-size: var(--text-2xl);
+    font-variant-numeric: tabular-nums lining-nums;
+    font-weight: 600;
+    line-height: 1.1;
+}
+
+.hub-countdown small {
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+}
+
+.hub-calendar-link {
+    margin: 0;
+}
+
+/* Linha do tempo das fases: Candidaturas → Campanha → Votação → Resultados */
+.hub-phases {
+    display: flex;
+    margin: var(--space-2) 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.hub-phases li {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-2);
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+}
+
+/* Ponto de cada fase */
+.hub-phases li span {
+    position: relative;
+    z-index: 1;
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--color-border-strong);
+    border-radius: 50%;
+    background: var(--color-surface);
+}
+
+/* Linha até à fase seguinte */
+.hub-phases li:not(:last-child)::before {
+    position: absolute;
+    top: 5px;
+    right: 0;
+    left: 12px;
+    height: 2px;
+    background: var(--color-border);
+    content: "";
+}
+
+.hub-phases li.is-done span,
+.hub-phases li.is-done::before {
+    border-color: var(--color-brand-fill);
+    background: var(--color-brand-fill);
+}
+
+.hub-phases li.is-current {
+    color: var(--color-heading);
+    font-weight: 600;
+}
+
+.hub-phases li.is-current span {
+    border-color: var(--color-brand-fill);
+    box-shadow: 0 0 0 4px var(--color-focus-ring);
+}
+
+
+/* === Como votar: os números ficam ligados por uma linha, como um percurso === */
+.steps-list li {
+    position: relative;
+}
+
+.steps-list li:not(:last-child)::after {
+    position: absolute;
+    top: calc(var(--space-7) + 3.6rem);
+    bottom: calc(-1 * var(--space-7) + 0.4rem);
+    left: 0.9rem;
+    width: 1px;
+    background: linear-gradient(var(--color-brand-muted), transparent);
+    content: "";
+}
+
+.steps-list span {
+    transition: transform var(--dur-base) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .steps-list li:hover span {
+        transform: translateX(3px);
+    }
+}
+
+
+/* === Telemóvel === */
+@media (max-width: 700px) {
+    .home-hero::before {
+        left: -40%;
+        width: 120vw;
+    }
+
+    .hero-trust .icon {
+        padding: 9px;
+        border-radius: 12px;
+    }
+
+    .steps-list li:not(:last-child)::after {
+        display: none;
+    }
+
+    /* As fases ficam em coluna, com a linha na vertical */
+    .hub-phases {
+        flex-direction: column;
+        gap: var(--space-3);
+    }
+
+    .hub-phases li {
+        flex-direction: row;
+        align-items: center;
+    }
+
+    .hub-phases li:not(:last-child)::before {
+        top: 12px;
+        right: auto;
+        left: 5px;
+        width: 2px;
+        height: calc(100% + var(--space-3) - 12px);
+    }
+
+    .hub-countdown span {
+        flex: 1;
+        min-width: 0;
+    }
+}
+
+
+/* === Menos movimento: nada se mexe e tudo aparece logo no estado final === */
+@media (prefers-reduced-motion: reduce) {
+
+    .js [data-page="home"] .tv-reveal,
+    .js [data-page="home"] .tv-enter {
+        transform: none;
+    }
+
+    [data-page="home"] .button:hover,
+    [data-page="home"] .hero-trust>li:hover,
+    [data-page="home"] .news-list>a:hover,
+    [data-page="home"] .hub-card:hover {
+        translate: none;
+    }
+
+    .steps-list li:hover span {
+        transform: none;
+    }
+}

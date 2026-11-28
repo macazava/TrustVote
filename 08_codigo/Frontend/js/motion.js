@@ -2,11 +2,11 @@
    O CSS está em css/componentes/animacoes.css (secção "Motion"); os tokens em base/variaveis.css.
 
    - cabeçalho com borda/sombra subtil depois de algum scroll
-   - entrada do conteúdo principal (fade + 8px, 60 ms entre elementos); cabeçalho e menu lateral não animam
-   - revelação ao scroll (uma vez, threshold 0.15): cartões, linhas de tabela, linha do tempo, secções;
-     nas listas 40 ms entre itens e no máximo 6 animados
+   - entrada do conteúdo principal (fade + 12px, 400 ms, 60 ms entre elementos); cabeçalho e menu lateral não animam
+   - revelação ao scroll com IntersectionObserver (uma vez, threshold 0.15): cartões, linhas de tabela,
+     linha do tempo, secções; nas listas 60 ms entre itens e no máximo 8 animados
    - barras de progresso e de resultados que crescem de 0 (scaleX) quando entram no ecrã
-   - percentagens e totais que contam até ao valor (~800 ms)
+   - percentagens e totais que contam até ao valor (~900 ms)
    - contadores "Termina em" com um crossfade curto quando o valor muda
    - indicador do menu lateral que desliza até ao item ativo
    - separadores das áreas reservadas com entrada suave
@@ -17,7 +17,7 @@
   const raiz = document.documentElement;
   raiz.classList.add("js");
   const reduzido = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const ease = "cubic-bezier(0.22, 1, 0.36, 1)";
+  const ease = "cubic-bezier(0.2, 0.7, 0.2, 1)";
 
   document.addEventListener("DOMContentLoaded", () => {
     // ===== Cabeçalho: borda e sombra subtis depois de algum scroll =====
@@ -45,10 +45,22 @@
 
     const inicio = Date.now();
     let ultimaAcao = 0;
-    ["pointerdown", "keydown"].forEach((t) => document.addEventListener(t, () => (ultimaAcao = Date.now()), true));
+    let aEscrever = false;
+    ["pointerdown", "keydown"].forEach((t) =>
+      document.addEventListener(
+        t,
+        (event) => {
+          ultimaAcao = Date.now();
+          // Escrever numa pesquisa ou num formulário redesenha listas a cada tecla: aí nada anima
+          aEscrever = t === "keydown" && !!event.target.closest?.("input, textarea, select");
+        },
+        true
+      )
+    );
     // Nas áreas reservadas o conteúdo atualiza-se sozinho (ex.: a cada 20 s): só se anima o que aparece
     // por ação do utilizador ou no arranque, para nada "piscar" a cada atualização
-    const podeAnimar = (el) => !el.closest(".view-panel") || Date.now() - ultimaAcao < 1500 || Date.now() - inicio < 4000;
+    const podeAnimar = (el) =>
+      !el.closest(".view-panel") || (!aEscrever && Date.now() - ultimaAcao < 1500) || Date.now() - inicio < 4000;
 
     // ===== Entrada do conteúdo principal =====
     const entrada = [
@@ -56,7 +68,6 @@
       ".section-item:not([hidden]) > *",
       ".content-page > *",
       ".press-bar > *",
-      ".history-hero .container > *",
       ".legal-hero .container > *",
       ".auth-intro > *",
       ".auth-card",
@@ -77,12 +88,14 @@
     requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll(".tv-enter").forEach((el) => el.classList.add("is-in"))));
 
     // ===== Revelação ao scroll =====
-    // [seletor, grupo]: dentro do mesmo grupo, 40 ms entre itens e no máximo 6 animados
+    // [seletor, grupo]: dentro do mesmo grupo, 60 ms entre itens e no máximo 8 animados
     const revelar = [
       [".section-heading", null],
-      [".service-grid > a", ".service-grid"],
       [".steps-list > li", ".steps-list"],
       [".faq-list > details", ".faq-list"],
+      [".hero-trust > li", ".hero-trust"],
+      [".admin-metrics > *", ".admin-metrics"],
+      [".election-rows > *", ".election-rows"],
       [".candidate-grid > *", ".candidate-grid"],
       [".timeline > article", ".timeline"],
       [".info-list > article", ".info-list"],
@@ -99,6 +112,16 @@
       [".legal-doc > section", null],
       [".verify-layout > *", ".verify-layout"],
       [".results-board, .results-pending", null],
+      // Área da equipa: indicadores, cartões, listas e cronologia
+      [".voter-stats > *", ".voter-stats"],
+      [".cand-grid > *", ".cand-grid"],
+      [".people-list > *", ".people-list"],
+      [".enroll-grid > *", ".enroll-grid"],
+      [".rank-list > li", ".rank-list"],
+      [".inbox-items > *", ".inbox-items"],
+      [".audit-entry", ".audit-timeline"],
+      [".builder-step", ".builder-main"],
+      [".result-outcome, .donut", null],
       ["tbody > tr", "tbody"],
     ];
 
@@ -118,13 +141,13 @@
         if (contexto !== document && contexto.matches && contexto.matches(sel)) lista.unshift(contexto);
         lista.forEach((el) => {
           if (el.classList.contains("tv-reveal") || el.classList.contains("tv-enter") || !podeAnimar(el)) return;
-          if (el.closest(".view-panel") && Date.now() - inicio >= 4000 && Date.now() - ultimaAcao >= 1500) return;
+          if (el.closest(".view-panel") && Date.now() - inicio >= 4000 && (aEscrever || Date.now() - ultimaAcao >= 1500)) return;
           const pai = grupo ? el.closest(grupo) : null;
           const i = pai ? [...pai.querySelectorAll(sel)].indexOf(el) : 0;
-          // A partir do 7.º item de uma lista, aparecem logo
-          if (i >= 6) return;
+          // A partir do 9.º item de uma lista, aparecem logo
+          if (i >= 8) return;
           el.classList.add("tv-reveal");
-          el.style.setProperty("--tv-delay", `${i * 40}ms`);
+          el.style.setProperty("--tv-delay", `${i * 60}ms`);
           observador.observe(el);
         });
       });
@@ -132,7 +155,7 @@
     registarReveal();
 
     // ===== Barras: crescem de 0 até ao valor (scaleX) =====
-    const seletorBarras = ".bar > i, .el-period-bar > i, .results-turnout-bar > i, .bar-chart-track > i, .poll-bar > i, .column-chart-track > i";
+    const seletorBarras = ".bar > i, .el-period-bar > i, .results-turnout-bar > i, .bar-chart-track > i, .poll-bar > i, .column-chart-track > i, .rank-track > i, .kpi-bar > i, .enroll-progress .preview-track > span";
     const barras = new IntersectionObserver(
       (entradas) =>
         entradas.forEach((e) => {
@@ -141,7 +164,7 @@
           const vertical = !!e.target.closest(".column-chart-track");
           e.target.animate(
             [{ transform: vertical ? "scaleY(0)" : "scaleX(0)" }, { transform: "none" }],
-            { duration: 420, easing: ease }
+            { duration: 900, easing: ease }
           );
         }),
       { threshold: 0.15 }
@@ -157,7 +180,7 @@
 
     // ===== Números que contam até ao valor (~800 ms) =====
     const seletorNumeros =
-      ".metric-card b, .turnout > b, .hub-progress b, .bar-chart-value > b, .column-chart-item > b, .profile-numbers b, .history-stats dd, .history-turnout b, .el-summary b, .facts b, [data-live]";
+      ".metric-card b, .turnout > b, .hub-progress b, .bar-chart-value > b, .column-chart-item > b, .profile-numbers b, .history-stats dd, .history-turnout b, .el-summary b, .facts b, .results-figures b, .results-value > b, .voter-stat > b, .rank-value > b, .donut-center b, .cand-count b, .enroll-progress-text b, [data-live]";
     const padrao = /^(\s*)(\d{1,3}(?:[\s  .]?\d{3})*(?:,\d+)?)(.*)$/s;
     function contar(el) {
       const texto = [...el.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim());
@@ -171,7 +194,7 @@
       const t0 = performance.now();
       const passo = (agora) => {
         if (!texto.isConnected) return;
-        const t = Math.min(1, (agora - t0) / 800);
+        const t = Math.min(1, (agora - t0) / 900);
         texto.textContent = `${antes}${fmt.format(alvo * (1 - Math.pow(1 - t, 3)))}${depois}`;
         if (t < 1) requestAnimationFrame(passo);
       };
@@ -231,8 +254,8 @@
       new MutationObserver(() => {
         if (!painel.classList.contains("active") || Date.now() - ultimaAcao > 1000) return;
         [...painel.children].slice(0, 6).forEach((filho, i) =>
-          filho.animate([{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], {
-            duration: 420,
+          filho.animate([{ opacity: 0, transform: "translateY(12px)" }, { opacity: 1, transform: "none" }], {
+            duration: 400,
             delay: i * 60,
             easing: ease,
             fill: "backwards",
