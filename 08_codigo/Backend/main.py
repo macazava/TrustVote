@@ -100,7 +100,6 @@ from app.routers.eleicao_routers import eleicao_routers
 from app.routers.estudante_inscrito_routers import estudante_inscrito_routers
 from app.routers.mensagem_routers import mensagem_routers
 from app.routers.previsao_routers import previsao_routers
-from app.routers.sondagem_routers import sondagem_routers
 from app.routers.utilizador_routers import utilizador_routers
 from app.routers.votacao_routers import votacao_routers
 
@@ -148,7 +147,6 @@ registar_tratadores(app)
 
 app.include_router(auth_routers)
 app.include_router(eleicao_routers)
-app.include_router(sondagem_routers)
 app.include_router(auditoria_routers)
 app.include_router(estudante_inscrito_routers)
 app.include_router(utilizador_routers)

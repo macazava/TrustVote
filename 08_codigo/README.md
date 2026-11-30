@@ -299,7 +299,6 @@ Falta expor, no backend, as rotas que o frontend já invoca:
 | Rota em falta | Área |
 |---|---|
 | `GET /auditoria` | auditoria (RF11) |
-| `GET /eleicoes/{id}/sondagem`, `POST /eleicoes/{id}/sondagem/respostas` | sondagem |
 | `GET /recibos` | listagem de recibos — **não deve existir** por desenho: o servidor só guarda o hash do recibo; a cópia vive no `localStorage` do browser |
 
 Falta ainda: gravação do **apuramento** na tabela `resultado` (hoje é contado a cada

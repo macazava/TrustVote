@@ -73,11 +73,6 @@
       verificar: () => get("/auditoria/verificar"),
     },
 
-    sondagem: {
-      obter: (id) => get(`/eleicoes/${id}/sondagem`),
-      responder: (id, candidatoId) => post(`/eleicoes/${id}/sondagem/respostas`, { candidato_id: candidatoId }),
-    },
-
     publico: {
       resumo: () => get("/publico/resumo", { auth: false }),
       historico: () => get("/publico/historico", { auth: false }),

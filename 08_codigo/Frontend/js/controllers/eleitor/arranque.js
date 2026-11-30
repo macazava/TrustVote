@@ -50,7 +50,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     voter.state.lista = await elections.loadForVoter();
     voter.renderOverview();
     voter.renderElections();
-    voter.renderPoll();
     voter.renderResults();
     voter.renderProfile();
     voter.loadReceipts(); // já sabe se votou: muda a mensagem quando o recibo não está neste navegador

@@ -168,8 +168,7 @@ table,
 .history-stats dd,
 .history-year b,
 [class*="results-"] b,
-.bar-chart-value,
-.poll-value {
+.bar-chart-value {
     font-variant-numeric: tabular-nums;
 }
 
@@ -223,7 +222,7 @@ table,
     --color-focus: var(--green-200);
 }
 
-/* Opções escolhidas com rádio (boletim, sondagem): o contorno vai para o cartão inteiro */
+/* Opções escolhidas com rádio (boletim): o contorno vai para o cartão inteiro */
 .candidate-list label:has(input:focus-visible),
 .radio-line:has(input:focus-visible) {
     outline: 2px solid var(--color-focus);
