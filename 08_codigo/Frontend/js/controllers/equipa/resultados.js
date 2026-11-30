@@ -25,7 +25,8 @@
   async function renderResults() {
     const el = panel("results");
     clearInterval(relogio);
-    const lista = await api.eleicoes.listar();
+    // A previsão IA (só admins) é buscada em paralelo; falha sem impedir o resto do painel
+    const [lista, previsao] = await Promise.all([api.eleicoes.listar(), attempt(api.ia.previsaoProxima())]);
     const visiveis = lista.filter((e) => ["em_curso", "encerrada"].includes(e.estado));
     const dados = await Promise.all(visiveis.map(carregar));
 
@@ -37,7 +38,7 @@
 
     let escolhida = itens[0] && itens[0].e.id;
     const voltas = {}; // volta escolhida em cada eleição
-    el.innerHTML = TV.teamView.resultsPage(itens, historico, escolhida);
+    el.innerHTML = TV.teamView.resultsPage(itens, historico, escolhida, previsao.data);
     if (!itens.length) return;
 
     const board = el.querySelector("[data-results-board]");
