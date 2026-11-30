@@ -17,4 +17,4 @@ pwdlib[argon2]==0.3.1
 pyotp==2.9.0
 
 # IA: previsão de percentagem de votos por lista (regressão linear)
-scikit-learn>=1.7,<2
+numpy==2.5.5
