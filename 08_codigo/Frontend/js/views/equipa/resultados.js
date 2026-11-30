@@ -14,14 +14,13 @@
   // ===== Separadores: uma eleição a decorrer ou encerrada por separador (o mesmo de Candidatos) =====
   const electionTab = ({ e }, escolhida) => TV.teamView.electionTab(e, escolhida, "data-result-election");
 
-  const resultsPage = (itens, historico, escolhida, previsao) => `
+  const resultsPage = (itens, historico, escolhida) => `
     ${head("APURAMENTO", "Resultados", "")}
     ${itens.length
       ? `<div class="cand-election-tabs" role="tablist" aria-label="Eleição">${itens.map((d) => electionTab(d, escolhida)).join("")}</div>
          <div data-results-board></div>`
       : `<article class="dash-card">${ui.empty("Ainda não há resultados", "Os resultados provisórios aparecem quando uma votação abre.")}</article>`}
-    ${historico.length > 1 ? participationCard(historico) : ""}
-    ${TV.teamView.previsaoSection(previsao)}`;
+    ${historico.length > 1 ? participationCard(historico) : ""}`;
 
   // ===== Desfecho da volta: o que os números querem dizer =====
   function outcome(r, linhas, e) {

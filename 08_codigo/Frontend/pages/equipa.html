@@ -50,6 +50,7 @@
     <script defer src="../js/controllers/equipa/eleicao-detalhes.js"></script>
     <script defer src="../js/controllers/equipa/candidatos-e-eleitores.js"></script>
     <script defer src="../js/controllers/equipa/resultados.js"></script>
+    <script defer src="../js/controllers/equipa/previsao.js"></script>
     <script defer src="../js/controllers/equipa/auditoria-e-configuracao.js"></script>
     <script defer src="../js/controllers/equipa/mensagens.js"></script>
     <script defer src="../js/controllers/equipa/perfil.js"></script>
@@ -80,6 +81,7 @@
             <button class="panel-link" type="button" data-view="candidates">Candidatos</button>
             <button class="panel-link" type="button" data-view="voters">Eleitores</button>
             <button class="panel-link" type="button" data-view="results">Resultados</button>
+            <button class="panel-link" type="button" data-view="forecast">Previsão</button>
             <button class="panel-link" type="button" data-view="messages">Mensagens <span class="nav-badge" data-unread
                     hidden></span></button>
             <button class="panel-link" type="button" data-view="audit">Auditoria</button>
@@ -124,6 +126,9 @@
 
             <!-- RESULTADOS -->
             <section class="view-panel" data-panel="results"></section>
+
+            <!-- PREVISÃO (IA) -->
+            <section class="view-panel" data-panel="forecast"></section>
 
             <!-- MENSAGENS (formulário de contacto) -->
             <section class="view-panel" data-panel="messages"></section>

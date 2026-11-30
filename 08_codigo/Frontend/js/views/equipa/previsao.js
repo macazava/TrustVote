@@ -1,14 +1,14 @@
-/* View · área da equipa, separador "Resultados": cartão da previsão de votos por IA.
+/* View · área da equipa, separador "Previsão": cartão da previsão de votos por IA.
    Os números vêm de GET /ia/previsao-proxima e são apenas para uso interno da equipa. */
 (function () {
   "use strict";
 
   const TV = window.TrustVote;
   const { escapeHtml, number, percent } = TV.format;
-  const { cardHead } = TV.blocks;
+  const { head, cardHead } = TV.blocks;
 
-  // previsao segue o formato de app/schemas/previsao.py; null quando o pedido falha
-  function previsaoSection(previsao) {
+  // previsao segue o formato de app/schemas/previsao.py
+  function previsaoCard(previsao) {
     if (!previsao) return "";
 
     if (!previsao.disponivel) {
@@ -45,5 +45,10 @@
       </article>`;
   }
 
-  Object.assign((TV.teamView = TV.teamView || {}), { previsaoSection });
+  // Página do separador: título + cartão (o aviso de "indisponível" vem já dentro do cartão)
+  const previsaoPage = (previsao) => `
+    ${head("ANÁLISE", "Previsão IA", "Estimativa da percentagem de votos por lista na próxima eleição. Apenas para uso interno da equipa.")}
+    ${previsaoCard(previsao)}`;
+
+  Object.assign((TV.teamView = TV.teamView || {}), { previsaoPage });
 })();
