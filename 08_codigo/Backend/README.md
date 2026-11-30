@@ -382,15 +382,14 @@ regras de estado e a auditoria se aplicam (as rotas soltas `/candidatos`, `/rond
 ```powershell
 cd "C:\...\08_codigo\Backend"
 docker build -t trustvote-backend .
-docker run --rm --name trustvote-api -p 8001:8001 trustvote-backend
+docker run --rm --name trustvote-api -p 8001:8080 trustvote-backend
 ```
 
-Se a porta `8001` já estiver ocupada, publica noutra, por exemplo `-p 8002:8001`,
-e abre <http://localhost:8002/>.
+Abre <http://localhost:8001/docs>. Dentro do contentor a API escuta na porta `8080`
+(a mesma que o nginx do Compose usa para falar com `servidor1`/`servidor2`).
 
-> A imagem inclui a pasta `app/` (importada pelo `main.py`) e a porta é
-> configurável por `APP_PORT` (por omissão `8001`), para poder entrar no Compose
-> da infraestrutura sem alterações ao código.
+> A imagem só leva `main.py`, `app/` e `basedados/migracoes/` (o `.dockerignore` deixa
+> de fora `.env`, `config/` e caches). A porta interna é configurável por `APP_PORT`.
 
 Para a stack completa (nginx, duas instâncias da API, PostgreSQL com réplica, Redis e
 monitor), usa o `docker compose` de [`../Infraestrutura`](../Infraestrutura/README.md).
