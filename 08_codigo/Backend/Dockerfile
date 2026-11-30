@@ -11,11 +11,12 @@ RUN pip install --no-cache-dir -r requirements.txt \
 
 COPY --chown=appuser:appuser main.py .
 COPY --chown=appuser:appuser app ./app
-# Migrações do esquema (python -m app.migracoes, serviço "migracoes" do compose.yaml)
+# Migrações do esquema: cada instância da API aplica-as ao arrancar (app/migracoes.py)
 COPY --chown=appuser:appuser basedados/migracoes ./basedados/migracoes
 
 USER appuser
 
-EXPOSE 8001
+# Porta interna da API na rede do Docker (o nginx fala com servidor1/2:8080).
+EXPOSE 8080
 
-CMD ["sh", "-c", "exec uvicorn main:app --host 0.0.0.0 --port ${APP_PORT:-8001}"]
+CMD ["sh", "-c", "exec uvicorn main:app --host 0.0.0.0 --port ${APP_PORT:-8080}"]
