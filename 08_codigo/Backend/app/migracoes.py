@@ -27,6 +27,13 @@ PASTA = Path(__file__).resolve().parents[1] / "basedados" / "migracoes"
 NOME = re.compile(r"^(\d{3})_[a-z0-9_]+\.sql$")
 CHAVE_LOCK = 7_240_020
 
+# Resumos antigos ainda aceites. A 001 foi editada no commit 53f26bc (remoção da sondagem):
+# as BDs criadas antes guardam o resumo original; a 005 remove as tabelas que ficaram.
+# Não acrescentar casos novos: alterações ao esquema vão sempre numa migração nova.
+RESUMOS_ANTIGOS: dict[int, frozenset[str]] = {
+    1: frozenset({"a603ec26d46d33733794224296fa5269ce7c52d1c68efa4786077178223f4f19"}),
+}
+
 CRIAR_TABELA = """
 CREATE TABLE IF NOT EXISTS schema_migracao (
     smi_versao INTEGER PRIMARY KEY,
@@ -72,7 +79,8 @@ def aplicar(engine, pasta: Path = PASTA, chave: int = CHAVE_LOCK) -> list[str]:
 
         for versao, nome, sql, resumo in pendentes:
             if versao in feitas:
-                if feitas[versao][1] != resumo:
+                guardado = feitas[versao][1]
+                if guardado != resumo and guardado not in RESUMOS_ANTIGOS.get(versao, ()):
                     raise MigracaoError(
                         f"{nome} foi alterada depois de aplicada. Não se editam migrações "
                         "aplicadas: crie uma nova com o número seguinte."

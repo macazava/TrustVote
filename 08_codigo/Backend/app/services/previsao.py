@@ -10,8 +10,7 @@ from collections import defaultdict
 from dataclasses import dataclass
 from math import isfinite
 
-from sklearn.linear_model import LinearRegression
-from sklearn.metrics import mean_absolute_error
+import numpy as np
 from sqlalchemy.orm import Session
 
 from app import cache
@@ -98,6 +97,37 @@ def _extrair_eleicoes_encerradas(sessao: Session) -> list[_EleicaoAgregada]:
     return agregadas
 
 
+class _RegressaoLinear:
+    """Regressão linear por mínimos quadrados com intercepto (só numpy).
+
+    Mesmo cálculo que `sklearn.linear_model.LinearRegression`, sem trazer o
+    scikit-learn e o scipy para a imagem do backend.
+    """
+
+    def __init__(self) -> None:
+        self._coeficientes: np.ndarray | None = None
+
+    @staticmethod
+    def _com_intercepto(x: list[list[float]]) -> np.ndarray:
+        matriz = np.asarray(x, dtype=float)
+        return np.column_stack([np.ones(len(matriz)), matriz])
+
+    def fit(self, x: list[list[float]], y: list[float]) -> "_RegressaoLinear":
+        self._coeficientes, *_ = np.linalg.lstsq(
+            self._com_intercepto(x), np.asarray(y, dtype=float), rcond=None
+        )
+        return self
+
+    def predict(self, x: list[list[float]]) -> np.ndarray:
+        if self._coeficientes is None:
+            raise RuntimeError("O modelo tem de ser treinado antes de prever.")
+        return self._com_intercepto(x) @ self._coeficientes
+
+
+def _erro_medio_absoluto(reais: list[float], previstos: np.ndarray) -> float:
+    return float(np.mean(np.abs(np.asarray(reais, dtype=float) - previstos)))
+
+
 def _criar_amostras(
     eleicoes: list[_EleicaoAgregada],
 ) -> tuple[list[list[float]], list[float], list[int]]:
@@ -134,7 +164,7 @@ def _criar_amostras(
 
 
 def _prever_proxima(
-    modelo: LinearRegression, ultima: _EleicaoAgregada
+    modelo: _RegressaoLinear, ultima: _EleicaoAgregada
 ) -> list[ListaPrevista]:
     """Estima a distribuição percentual da próxima eleição usando as listas da última."""
     entradas = [
@@ -190,17 +220,15 @@ def obter_previsao_proxima(sessao: Session) -> PrevisaoEleicaoResposta:
     treino_idx = [i for i, idx in enumerate(indices) if idx < ultimo_indice]
     teste_idx = [i for i, idx in enumerate(indices) if idx == ultimo_indice]
 
-    modelo_teste = LinearRegression()
+    modelo_teste = _RegressaoLinear()
     modelo_teste.fit(
         [caracteristicas[i] for i in treino_idx],
         [alvos[i] for i in treino_idx],
     )
     previsoes_teste = modelo_teste.predict([caracteristicas[i] for i in teste_idx])
-    erro_medio = float(
-        mean_absolute_error([alvos[i] for i in teste_idx], previsoes_teste)
-    )
+    erro_medio = _erro_medio_absoluto([alvos[i] for i in teste_idx], previsoes_teste)
 
-    modelo_final = LinearRegression()
+    modelo_final = _RegressaoLinear()
     modelo_final.fit(caracteristicas, alvos)
     previsoes = _prever_proxima(modelo_final, ultima)
 
