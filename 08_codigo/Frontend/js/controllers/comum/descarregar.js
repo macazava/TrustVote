@@ -1,4 +1,4 @@
-/* Controller · descarregar ficheiros gerados no browser (CSV dos relatórios, recibo de voto em texto) */
+/* Controller · descarregar ficheiros gerados no browser (CSV dos relatórios da equipa) */
 (function () {
   "use strict";
 

@@ -207,7 +207,7 @@
     transform: translateX(4px);
 }
 
-/* ===== Página de conteúdo simples (Resultados, Verificar, Acessibilidade) ===== */
+/* ===== Página de conteúdo simples (Resultados, Acessibilidade) ===== */
 .content-page {
     min-height: 60vh;
     padding-top: var(--space-12);

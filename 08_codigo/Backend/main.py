@@ -13,13 +13,61 @@ VENV = PASTA_CODIGO / ".venv"
 PYTHON_VENV = VENV / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
 
 
+def _segredo_do_docker(nome: str) -> str:
+    """Lê um segredo gerado no volume do Docker (app/security/segredos.py)."""
+    try:
+        return subprocess.run(
+            ["docker", "exec", "trustvote-servidor1", "cat", f"/segredos/{nome}"],
+            capture_output=True, text=True, check=True,
+        ).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return ""
+
+
+def _criar_env_backend() -> None:
+    """Cria o Backend/.env com a password da BD e os mesmos segredos da API do Docker.
+
+    A API local escreve na mesma BD: tem de selar os votos com o mesmo segredo.
+    Sem JWT_SECRET próprio no Infraestrutura/.env, os segredos vêm do volume do Docker.
+    """
+    env_backend = PASTA_BACKEND / ".env"
+    if env_backend.exists():
+        return
+    env_infra = PASTA_CODIGO / "Infraestrutura" / ".env"
+    infra = (
+        dict(
+            linha.split("=", 1)
+            for linha in env_infra.read_text(encoding="utf-8").splitlines()
+            if "=" in linha and not linha.lstrip().startswith("#")
+        )
+        if env_infra.exists()
+        else {}
+    )
+    jwt = infra.get("JWT_SECRET", "").strip()
+    copiar = {"DATABASE_PASSWORD": infra.get("TRUSTVOTE_DB_PASSWORD", "") or "1234"}
+    if jwt and jwt != "trustvote-segredo-local-desenvolvimento":
+        copiar["JWT_SECRET"] = jwt
+    else:
+        copiar["JWT_SECRET"] = _segredo_do_docker("jwt")
+        copiar["VOTO_HMAC_SECRET"] = _segredo_do_docker("voto_hmac")
+    linhas = [
+        f"{linha.split('=', 1)[0]}={copiar[linha.split('=', 1)[0]]}"
+        if linha.split("=", 1)[0] in copiar
+        else linha
+        for linha in (PASTA_BACKEND / ".env.example").read_text(encoding="utf-8").splitlines()
+    ]
+    env_backend.write_text("\n".join(linhas) + "\n", encoding="utf-8")
+    print("[TrustVote] Criado o Backend/.env com os segredos da API do Docker")
+
+
 def _preparar_ambiente_local() -> None:
     """Prepara qualquer PC para `python main.py` (ou o botão "Run" do VS Code).
 
     1. Cria o .venv em 08_codigo e instala o requirements.txt (só quando muda).
-    2. Cria o Backend/.env a partir do .env.example, com a password da BD e o
-       JWT_SECRET do Infraestrutura/.env.
-    3. Volta a correr este ficheiro com o Python do .venv.
+    2. Sobe a BD no Docker, se for preciso.
+    3. Cria o Backend/.env a partir do .env.example, com a password da BD e os
+       mesmos segredos da API do Docker (_criar_env_backend).
+    4. Volta a correr este ficheiro com o Python do .venv.
     No Docker nada disto corre: o contentor arranca com `uvicorn main:app`.
     """
     if not PYTHON_VENV.exists():
@@ -33,27 +81,6 @@ def _preparar_ambiente_local() -> None:
         print("[TrustVote] A instalar as dependências (só na primeira vez)...")
         subprocess.check_call([str(PYTHON_VENV), "-m", "pip", "install", "-q", "-r", str(requisitos)])
         marca.write_text(resumo)
-
-    env_backend = PASTA_BACKEND / ".env"
-    env_infra = PASTA_CODIGO / "Infraestrutura" / ".env"
-    if not env_backend.exists() and env_infra.exists():
-        infra = dict(
-            linha.split("=", 1)
-            for linha in env_infra.read_text(encoding="utf-8").splitlines()
-            if "=" in linha and not linha.lstrip().startswith("#")
-        )
-        copiar = {
-            "DATABASE_PASSWORD": infra.get("TRUSTVOTE_DB_PASSWORD", ""),
-            "JWT_SECRET": infra.get("JWT_SECRET", ""),
-        }
-        linhas = [
-            f"{linha.split('=', 1)[0]}={copiar[linha.split('=', 1)[0]]}"
-            if linha.split("=", 1)[0] in copiar
-            else linha
-            for linha in (PASTA_BACKEND / ".env.example").read_text(encoding="utf-8").splitlines()
-        ]
-        env_backend.write_text("\n".join(linhas) + "\n", encoding="utf-8")
-        print("[TrustVote] Criado o Backend/.env a partir do Infraestrutura/.env")
 
     # A API local usa a BD do Docker publicada em 127.0.0.1:15432 (compose.debug.yaml).
     def bd_publicada() -> bool:
@@ -77,6 +104,7 @@ def _preparar_ambiente_local() -> None:
             )
             sys.exit(1)
 
+    _criar_env_backend()
     os.chdir(PASTA_BACKEND)
     sys.exit(subprocess.call([str(PYTHON_VENV), str(Path(__file__).resolve())]))
 
@@ -92,6 +120,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
 from app import cache, migracoes, tarefas
+from app.security import integridade
 from app.database import engine
 from app.erros import registar_tratadores
 from app.routers.auditoria_routers import auditoria_routers
@@ -112,7 +141,9 @@ async def ciclo_de_vida(_app: FastAPI):
     com duas instâncias, o lock na BD (app/migracoes.py) garante que só uma as aplica.
     """
     await asyncio.to_thread(migracoes.aplicar, engine)
-    tarefa = asyncio.create_task(tarefas.correr_para_sempre()) if tarefas.INTERVALO > 0 else None
+    # Segredo do selo dos votos (pode ter de voltar a selar votos antigos: ver integridade.py)
+    await asyncio.to_thread(integridade.preparar, engine)
+    tarefa =asyncio.create_task(tarefas.correr_para_sempre()) if tarefas.INTERVALO > 0 else None
     yield
     if tarefa:
         tarefa.cancel()

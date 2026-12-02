@@ -18,7 +18,7 @@
   };
 
   document.addEventListener("DOMContentLoaded", () => {
-    // O separador aberto fica no endereço (ex.: eleitor.html#recibos): atualizar a página,
+    // O separador aberto fica no endereço (ex.: eleitor.html#results): atualizar a página,
     // o botão "voltar" do browser e os links partilhados abrem o separador certo.
     const views = [...document.querySelectorAll(BOTOES)].map((b) => b.dataset.view);
     const viewFromHash = () => {

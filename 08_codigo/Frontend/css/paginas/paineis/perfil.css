@@ -450,6 +450,22 @@
     overflow-wrap: anywhere;
 }
 
+/* QR code do 2FA: sempre escuro sobre branco (também no modo escuro), para as câmaras o lerem bem */
+.qr-code {
+    flex: none;
+    width: 148px;
+    height: 148px;
+    border-radius: var(--radius-sm);
+}
+
+.qr-code-bg {
+    fill: var(--color-qr-light);
+}
+
+.qr-code-fg {
+    fill: var(--color-qr-dark);
+}
+
 /* "Abrir na aplicação autenticadora": só em ecrãs tácteis (no computador lê-se o QR) */
 .settings-2fa-app {
     display: none;

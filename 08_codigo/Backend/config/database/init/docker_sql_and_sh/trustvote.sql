@@ -117,9 +117,9 @@ CREATE TABLE participacao (
 -- Sem ligação a utilizador e sem data, para o voto ser anónimo.
 -- vot_id é um UUID aleatório (e não identity) para a ordem de
 -- inserção não permitir cruzar votos com participações.
--- vot_hash é o SHA-256 do recibo (o eleitor confirma o voto sem o revelar).
+-- vot_hash é um valor aleatório (64 hex) que entra no selo; não é mostrado a ninguém.
 -- vot_cand_id a NULL é um voto em branco.
--- vot_integridade é um HMAC-SHA256 (id + ronda + candidato + hash) com um
+-- vot_integridade é um HMAC-SHA256 (id + ronda + candidato + vot_hash) com um
 -- segredo que só o backend conhece: alterar um voto na BD invalida-o.
 -- ============================================
 CREATE TABLE voto (

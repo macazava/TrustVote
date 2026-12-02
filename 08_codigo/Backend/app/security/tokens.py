@@ -1,7 +1,8 @@
 """Tokens de acesso: criação e leitura (JWT assinado com HS256).
 
-O segredo vem da variável de ambiente JWT_SECRET, que é obrigatória: sem ela a
-API não arranca, porque um segredo conhecido permitiria forjar tokens.
+O segredo vem de JWT_SECRET ou, sem ela, do volume de segredos, onde é gerado
+uma vez ao acaso (app/security/segredos.py). Um segredo conhecido permitiria forjar
+tokens, por isso o valor que esteve no repositório nunca é aceite.
 
 Cada token tem um `jti` aleatório; o logout guarda-o no Redis até o token
 expirar (app/cache.py), para deixar de ser aceite.
@@ -18,14 +19,11 @@ from app.models.utilizador import Utilizador
 
 load_dotenv()
 
-ALGORITMO = "HS256"
-SEGREDO = os.getenv("JWT_SECRET", "")
-MINUTOS_VALIDADE = int(os.getenv("JWT_MINUTOS_VALIDADE", "60"))
+from app.security import segredos  # noqa: E402 (depois do load_dotenv: lê o .env local)
 
-if len(SEGREDO) < 16:
-    raise RuntimeError(
-        "Defina JWT_SECRET (pelo menos 16 caracteres) no .env antes de arrancar a API."
-    )
+ALGORITMO = "HS256"
+SEGREDO = segredos.jwt()
+MINUTOS_VALIDADE = int(os.getenv("JWT_MINUTOS_VALIDADE", "60"))
 
 
 class TokenInvalidoError(Exception):

@@ -110,7 +110,6 @@
       [".security-grid > *", ".security-grid"],
       [".platform-grid > *", ".platform-grid"],
       [".legal-doc > section", null],
-      [".verify-layout > *", ".verify-layout"],
       [".results-board, .results-pending", null],
       // Área da equipa: indicadores, cartões, listas e cronologia
       [".voter-stats > *", ".voter-stats"],

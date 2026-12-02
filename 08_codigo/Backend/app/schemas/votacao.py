@@ -23,10 +23,8 @@ class VotoPedido(BaseModel):
 
 
 class VotoResposta(BaseModel):
-    """Recibo do voto: só o eleitor o fica a ter, o servidor guarda apenas o hash."""
+    """Confirmação de que o voto foi depositado (nunca diz em quem)."""
 
-    recibo: str
-    hash: str
     data: datetime
 
 
@@ -37,12 +35,6 @@ class ParticipacaoResposta(BaseModel):
     votou: bool
     ronda: int | None = None
     data: datetime | None = None
-
-
-class ReciboVerificacao(BaseModel):
-    valido: bool
-    incluido: bool
-    ronda: int | None
 
 
 class ResultadoCandidato(BaseModel):

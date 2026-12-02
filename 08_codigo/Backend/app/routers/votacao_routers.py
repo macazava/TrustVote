@@ -1,4 +1,4 @@
-"""Endpoints de votação, recibos, resultados e resumo público."""
+"""Endpoints de votação, resultados e resumo público."""
 
 import asyncio
 import json
@@ -18,7 +18,6 @@ from app.schemas.votacao import (
     HistoricoEleicao,
     IntegridadeEleicao,
     ParticipacaoResposta,
-    ReciboVerificacao,
     ResultadoRonda,
     ResumoPublico,
     VotoPedido,
@@ -42,7 +41,7 @@ def votar(
     sessao: Session = Depends(obter_sessao),
     utilizador: Utilizador = Depends(utilizador_atual),
 ):
-    """Deposita o voto (num candidato ou em branco) e devolve o recibo."""
+    """Deposita o voto (num candidato ou em branco) e devolve a data em que foi depositado."""
     return servico.votar(sessao, eleicao_id, numero, dados.candidato_id, utilizador)
 
 
@@ -88,16 +87,6 @@ def obter_estatisticas(eleicao_id: int, sessao: Session = Depends(obter_sessao))
 def verificar_integridade(eleicao_id: int, sessao: Session = Depends(obter_sessao)):
     """Confere os selos dos votos e se a urna bate certo com as participações."""
     return servico.verificar_integridade(sessao, eleicao_id)
-
-
-@votacao_routers.get("/recibos/{codigo}/verificar", response_model=ReciboVerificacao)
-def verificar_recibo(codigo: str, sessao: Session = Depends(obter_sessao)):
-    """Confirma que o voto de um recibo foi contado, sem revelar em quem foi.
-
-    É público (sem sessão): o recibo não está ligado a nenhum eleitor e o código tem
-    96 bits aleatórios, por isso não se adivinha. A resposta nunca diz em quem foi o voto.
-    """
-    return servico.verificar_recibo(sessao, codigo)
 
 
 @votacao_routers.get("/publico/historico", response_model=list[HistoricoEleicao])

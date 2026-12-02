@@ -159,7 +159,6 @@ samp {
 .metric-card b,
 .turnout b,
 .profile-session b,
-.receipt-code b,
 [data-countdown],
 [data-vote-countdown],
 time,
@@ -285,7 +284,6 @@ html.large-text {
     --color-surface: #000;
     --color-surface-sunken: #141414;
     --color-field: #000;
-    --color-paper: #000;
     --color-text: #fff;
     --color-text-secondary: #f5f5f5;
     --color-text-muted: #e6e6e6;
