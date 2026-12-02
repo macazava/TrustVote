@@ -58,8 +58,6 @@
    /* zonas rebaixadas: trilhos de barras, separadores */
    --color-field: var(--neutral-50);
    /* fundo dos campos de formulário */
-   --color-paper: #fff;
-   /* papel de comprovativo (verificar voto, recibos) */
 
    /* Texto */
    --color-text: var(--neutral-900);
@@ -263,7 +261,6 @@
    --color-surface: #18211d;
    --color-surface-sunken: #243029;
    --color-field: #111915;
-   --color-paper: #1c2521;
 
    --color-text: #e7ece8;
    --color-text-secondary: #d2d9d4;

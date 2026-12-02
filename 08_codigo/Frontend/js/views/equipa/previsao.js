@@ -47,7 +47,7 @@
 
   // Página do separador: título + cartão (o aviso de "indisponível" vem já dentro do cartão)
   const previsaoPage = (previsao) => `
-    ${head("ANÁLISE", "Previsão IA", "Estimativa da percentagem de votos por lista na próxima eleição. Apenas para uso interno da equipa.")}
+    ${head("ANÁLISE", "Previsão IA")}
     ${previsaoCard(previsao)}`;
 
   Object.assign((TV.teamView = TV.teamView || {}), { previsaoPage });

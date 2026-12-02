@@ -26,7 +26,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     `<span class="avatar">${escapeHtml(initials(user.nome))}</span><span><b>${escapeHtml(user.nome)}</b><small>ELEITOR${year ? ` · ${year}` : ""}</small></span>`;
   document.querySelector("[data-logout]").addEventListener("click", session.logout);
 
-  // Botões data-go="separador" dentro do conteúdo (ex.: "Ver recibo")
+  // Botões data-go="separador" dentro do conteúdo (ex.: "Ver resultados")
   document.querySelector(".dashboard-content").addEventListener("click", (event) => {
     const target = event.target.closest("[data-go]");
     if (target) go(target.dataset.go);
@@ -43,7 +43,6 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   // ===== Separadores =====
   voter.renderProfile();
-  voter.loadReceipts();
   wrap.classList.add("is-ready");
 
   async function loadAll() {
@@ -52,7 +51,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     voter.renderElections();
     voter.renderResults();
     voter.renderProfile();
-    voter.loadReceipts(); // já sabe se votou: muda a mensagem quando o recibo não está neste navegador
     renderHelp();
   }
 

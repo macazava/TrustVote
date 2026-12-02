@@ -70,7 +70,7 @@
     font-weight: 700;
 }
 
-/* ===== Lista de passos numerados (Como votar, Verificar): número em serifa e linhas finas ===== */
+/* ===== Lista de passos numerados (Como votar): número em serifa e linhas finas ===== */
 .info-list {
     margin-top: var(--space-8);
     border-top: 1px solid var(--color-rule-strong);

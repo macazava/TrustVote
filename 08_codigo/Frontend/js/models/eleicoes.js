@@ -3,7 +3,7 @@
   "use strict";
 
   const TV = window.TrustVote;
-  const { api, localReceipts } = TV;
+  const { api } = TV;
   const { period } = TV.format;
 
   const statusLabels = {
@@ -79,8 +79,7 @@
       const p = await api.votacao.participacao(eleicao.id);
       return { votou: !!p.votou, ronda: p.ronda || null, data: p.data || null };
     } catch {
-      const r = localReceipts.all().find((x) => x.eleicao_id === eleicao.id && (!eleicao.ronda || x.ronda === eleicao.ronda.numero));
-      return { votou: !!r, ronda: r ? r.ronda : null, data: r ? r.data : null };
+      return { votou: false, ronda: null, data: null };
     }
   }
 

@@ -35,7 +35,6 @@
 @import url("paginas/ajuda.css");
 @import url("paginas/historico.css");
 @import url("paginas/login.css");
-@import url("paginas/verificar.css");
 @import url("paginas/demonstracao.css");
 @import url("paginas/legal.css");
 
@@ -44,7 +43,6 @@
 @import url("paginas/paineis/conteudo.css");
 @import url("paginas/paineis/eleicoes.css");
 @import url("paginas/paineis/boletim.css");
-@import url("paginas/paineis/recibos.css");
 @import url("paginas/paineis/perfil.css");
 @import url("paginas/paineis/equipa.css");
 @import url("paginas/paineis/efeitos-eleitor.css");

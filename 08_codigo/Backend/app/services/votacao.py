@@ -1,11 +1,9 @@
-"""Regras de negócio da votação, dos recibos e dos resultados.
+"""Regras de negócio da votação e dos resultados.
 
-O anonimato assenta em três regras: a participação (quem) e o voto (em quem)
-ficam em tabelas sem ligação entre si; o servidor guarda só o hash do recibo; e
-não existe nenhuma tabela que associe recibos a utilizadores.
+O anonimato assenta em duas regras: a participação (quem) e o voto (em quem)
+ficam em tabelas sem ligação entre si; e o voto não guarda utilizador nem data.
 """
 
-import hashlib
 import secrets
 import uuid
 from datetime import datetime, timedelta, timezone
@@ -36,7 +34,6 @@ from app.schemas.votacao import (
     IntegridadeRonda,
     ParticipacaoResposta,
     PontoSerie,
-    ReciboVerificacao,
     ResultadoCandidato,
     ResultadoRonda,
     ResumoCandidato,
@@ -45,16 +42,12 @@ from app.schemas.votacao import (
     VotoResposta,
 )
 from app.security import tokens
-from app.security.integridade import selo, selo_valido
+from app.security.integridade import selo
 from app.services import apuramento
 from app.services import eleicao as servico_eleicao
 from app.services.apuramento import percentagem as _percentagem
 
 HORAS_DA_SERIE = 10
-
-
-def _hash_recibo(recibo: str) -> str:
-    return hashlib.sha256(recibo.encode()).hexdigest()
 
 
 def _ronda_atual(rondas: list[Ronda]) -> Ronda | None:
@@ -72,7 +65,7 @@ def votar(
     candidato_id: int | None,
     utilizador: Utilizador,
 ) -> VotoResposta:
-    """Regista o voto e devolve o recibo, que não fica guardado no servidor.
+    """Regista o voto e devolve a data em que foi depositado.
 
     `candidato_id` a None é um voto em branco.
     """
@@ -104,8 +97,8 @@ def votar(
         ):
             raise DadosInvalidosError("Esse candidato não concorre nesta volta.")
 
-    recibo = f"TV-{secrets.token_hex(12).upper()}"
-    hash_voto = _hash_recibo(recibo)
+    # Valor aleatório que entra no selo HMAC (coluna vot_hash): não é devolvido a ninguém.
+    hash_voto = secrets.token_hex(32)
     voto_id = uuid.uuid4()
     try:
         repositorio.registar_voto(
@@ -119,7 +112,7 @@ def votar(
         )
     except repositorio.VotoRepetidoError as erro:
         raise RegistoDuplicadoError("Já votou nesta volta.") from erro
-    return VotoResposta(recibo=recibo, hash=hash_voto, data=agora)
+    return VotoResposta(data=agora)
 
 
 def obter_participacao(
@@ -130,18 +123,6 @@ def obter_participacao(
     ronda = _ronda_atual(repositorio_ronda.listar(sessao, eleicao_id=eleicao_id))
     data = repositorio.data_participacao(sessao, ronda.id, utilizador.id) if ronda else None
     return ParticipacaoResposta(votou=data is not None, ronda=ronda.numero if data else None, data=data)
-
-
-def verificar_recibo(sessao: Session, codigo: str) -> ReciboVerificacao:
-    """Confirma que o voto do recibo foi contado, sem revelar em quem foi."""
-    voto = repositorio.obter_voto_por_hash(
-        sessao, _hash_recibo(codigo.strip().upper())
-    )
-    if voto is None:
-        return ReciboVerificacao(valido=False, incluido=False, ronda=None)
-    ronda = repositorio_ronda.obter_por_id(sessao, voto.ronda_id)
-    # Um voto com o selo errado foi alterado fora da API e não entra na contagem.
-    return ReciboVerificacao(valido=True, incluido=selo_valido(voto), ronda=ronda.numero)
 
 
 def _resultado_ronda(

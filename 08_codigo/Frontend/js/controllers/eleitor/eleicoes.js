@@ -3,7 +3,7 @@
   "use strict";
 
   const TV = window.TrustVote;
-  const { session, localReceipts } = TV;
+  const { session } = TV;
   const { dateTime } = TV.format;
   const { panel, go } = TV.panels;
 
@@ -43,7 +43,6 @@
     panel("overview").innerHTML = TV.voterView.overviewPage({
       e,
       lista: voter.state.lista,
-      recibos: localReceipts.all(),
       votou: voter.state.lista.some((x) => x.votou),
       user: session.user,
       hoje: new Date().toLocaleDateString("pt-PT", { weekday: "long", day: "numeric", month: "long" }),

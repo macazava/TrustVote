@@ -17,14 +17,14 @@
 
   const statusLine = (e) => stateBadge(e.votou ? "votou" : e.aberta ? "em_curso" : e.estado);
 
-  // Botão principal: votar, ver o recibo ou votação fechada
+  // Botão principal: votar, voto já registado ou votação fechada
   function voteAction(e, label = `Iniciar votação ${TV.icon("arrow-right")}`) {
-    if (e.votou) return `<button class="button button-outline" type="button" data-go="receipts">Ver recibo ${TV.icon("arrow-right")}</button>`;
+    if (e.votou) return `<button class="button button-outline" type="button" disabled>${TV.icon("check")} Voto registado</button>`;
     if (!e.aberta) return '<button class="button button-outline" type="button" disabled>Votação fechada</button>';
     return `<button class="button button-primary" type="button" data-vote="${e.id}">${label}</button>`;
   }
 
-  // Identidade → Votação → Recibo
+  // Identidade → Votação → Confirmação
   function stepsTrack(e) {
     const votou = e && e.votou;
     return `
@@ -33,7 +33,7 @@
         <hr>
         <span class="${votou ? "is-done" : "is-current"}"><i>${votou ? TV.icon("check") : "2"}</i><b>Votação</b><small>${votou ? "Concluída" : "Por concluir"}</small></span>
         <hr>
-        <span class="${votou ? "is-done" : ""}"><i>${votou ? TV.icon("check") : "3"}</i><b>Recibo</b><small>${votou ? "Emitido" : "Após o voto"}</small></span>
+        <span class="${votou ? "is-done" : ""}"><i>${votou ? TV.icon("check") : "3"}</i><b>Confirmação</b><small>${votou ? "Voto registado" : "Após o voto"}</small></span>
       </div>`;
   }
 
@@ -241,7 +241,7 @@
       e && e.aberta && !e.votou
         ? { icone: "vote", titulo: "Votar agora", texto: escapeHtml(e.titulo), attrs: { "data-vote": e.id } }
         : e && e.votou
-          ? { icone: "circle-check", titulo: "O meu comprovativo", texto: "Já votou: veja e descarregue o comprovativo", attrs: { "data-go": "receipts" } }
+          ? { icone: "circle-check", titulo: "Voto registado", texto: "Já votou: o seu voto foi contado", attrs: { "data-go": "elections" } }
           : { icone: "calendar", titulo: "As minhas eleições", texto: "Eleições a decorrer e agendadas", attrs: { "data-go": "elections" } };
     const sessao = [
       fimSessao ? `A sua sessão termina às <b>${fimSessao}</b>` : "",
@@ -253,7 +253,6 @@
 
     <nav class="help-shortcuts" aria-label="Atalhos">
       ${atalho(votar)}
-      ${atalho({ icone: "inbox", titulo: "Os meus recibos", texto: "Recibos e comprovativos do seu voto", attrs: { "data-go": "receipts" } })}
       ${atalho({ icone: "chart-column", titulo: "Resultados", texto: "Participação e resultados das eleições", attrs: { "data-go": "results" } })}
       ${atalho({ icone: "message-circle", titulo: "Contactar comissão", texto: "Escreva-nos pelo formulário de contacto", attrs: { href: "ajuda.html#contactos" } })}
     </nav>
@@ -262,7 +261,7 @@
       <div class="help-faq-head">
         <div><h2>Perguntas frequentes</h2></div>
         <label class="table-search help-search">${TV.icon("search")}<span class="sr-only">Procurar nas perguntas frequentes</span>
-          <input type="search" placeholder="Procurar (ex.: recibo, palavra-passe)" autocomplete="off" data-help-search>
+          <input type="search" placeholder="Procurar (ex.: voto, palavra-passe)" autocomplete="off" data-help-search>
         </label>
       </div>
       <!-- As mesmas perguntas da página Ajuda, lidas de lá (controllers/eleitor/arranque.js) -->

@@ -24,7 +24,7 @@ duas instâncias de aplicação definidas na infraestrutura Docker
 | Dois fatores | **TOTP (RFC 6238)** por utilizador: `POST /auth/totp/configurar`, `/ativar` e `/desativar` (segredo em `ut_totp_secret`, estado em `ut_totp_ativo`; lógica em [`app/security/totp.py`](app/security/totp.py)) |
 | Elegibilidade | **Auto-habilitação**: ao registar-se, o eleitor fica habilitado nas eleições ainda não encerradas (tabela `habilitacao`) |
 | Gestão de eleições | `eleicao`, `candidato` (por **órgão social** e **lista**), `ronda`, `ronda_candidato` e `habilitacao`, com o ciclo rascunho → agendada → em curso → encerrada |
-| Voto | Transação única em `participacao` + `voto`, um voto por volta, **voto em branco**, recibo verificável |
+| Voto | Transação única em `participacao` + `voto`, um voto por volta, **voto em branco**, selo HMAC em cada voto |
 | Integridade | Cada voto leva um **selo HMAC-SHA256**; um voto alterado ou inserido fora da API não conta. `GET /eleicoes/{id}/integridade` compara também a urna com as participações |
 | Apuramento | Ao encerrar uma volta, a contagem é gravada em `resultado` e a volta passa a `apurada`; com **quórum** configurável por eleição |
 | Tarefas automáticas | [`app/tarefas.py`](app/tarefas.py): inicia eleições agendadas, abre a 2.ª volta e fecha/apura as voltas na hora de fim |
@@ -150,9 +150,10 @@ A API lê a configuração de um ficheiro `.env` na pasta `Backend` (copia o
 | `DATABASE_USER` | `trustvote` | Utilizador da aplicação |
 | `DATABASE_PASSWORD` | *(vazio)* | Password de `trustvote` (igual a `TRUSTVOTE_DB_PASSWORD` da infraestrutura) |
 | `DATABASE_READ_HOST` | *(vazio)* | Réplica para as leituras públicas; sem ela, usa os nós de escrita |
-| `JWT_SECRET` | **obrigatório** | Chave dos tokens (16+ caracteres). Sem ela a API não arranca |
+| `JWT_SECRET` | gerado em `SEGREDOS_DIR` | Chave dos tokens (16+ caracteres). Sem ela, é gerada ao acaso no volume de segredos |
 | `JWT_MINUTOS_VALIDADE` | `60` | Validade dos tokens, em minutos |
-| `VOTO_HMAC_SECRET` | derivado do `JWT_SECRET` | Segredo do selo dos votos. **Não mudar depois de haver votos** |
+| `VOTO_HMAC_SECRET` | derivado do `JWT_SECRET` ou gerado em `SEGREDOS_DIR` | Segredo do selo dos votos. **Não mudar depois de haver votos** |
+| `SEGREDOS_DIR` | `/segredos` | Pasta onde a API gera os segredos que faltam (no Docker, o volume `segredos`) |
 | `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD` | *(desligado)* | Logout imediato e limite de tentativas de login (um Redis só) |
 | `REDIS_SENTINELS`, `REDIS_GRUPO` | *(desligado)*, `trustvote` | Em vez de `REDIS_HOST`: lista `IP:porta` dos Sentinels, que indicam o Redis principal e seguem o failover (é o que o Docker usa) |
 | `LOGIN_TENTATIVAS`, `LOGIN_JANELA_SEGUNDOS` | `5`, `900` | Falhas seguidas até bloquear o email, e por quanto tempo |
@@ -169,22 +170,19 @@ DATABASE_PORT=15432
 DATABASE_NAME=trustvote
 DATABASE_USER=trustvote
 DATABASE_PASSWORD=<a mesma de TRUSTVOTE_DB_PASSWORD>
-JWT_SECRET=<o mesmo valor de JWT_SECRET do .env da Infraestrutura>
+JWT_SECRET=<o segredo da API do Docker>
+VOTO_HMAC_SECRET=<o segredo do selo da API do Docker>
 ```
 
-> **`JWT_SECRET` tem de ser o mesmo nos dois lados.** As instâncias do Compose recebem
-> o `JWT_SECRET` do `.env` da Infraestrutura. O `Backend/.env` de desenvolvimento
-> **não define** essa variável, pelo que a API local (porta `8001`) usa o segredo de
-> desenvolvimento. Resultado: um token emitido em `localhost:8001` **não é aceite**
-> pelos contentores em `127.0.0.1:8080`, e vice-versa. Define o mesmo valor se
-> precisares de alternar entre os dois.
+> **Os segredos têm de ser os mesmos nos dois lados**, porque as duas APIs escrevem na
+> mesma BD. O `python main.py` cria o `Backend/.env` com os segredos da API do Docker
+> (do `Infraestrutura/.env` ou, sem `JWT_SECRET` lá, do volume `segredos`).
 
 > **Aviso de segurança:** o `Backend/.env` **já não está versionado** (o `.gitignore` da
 > raiz cobre `.env`), mas **continua no histórico do git**: a password da base de dados
 > está exposta nos commits anteriores. Roda a password — ou reescreve o histórico — e
-> acrescenta um `.env.example` com valores fictícios. Sem `JWT_SECRET` definido, é usado
-> um segredo de desenvolvimento conhecido, que permite forjar tokens — **não usar assim
-> em produção.**
+> acrescenta um `.env.example` com valores fictícios. Sem `JWT_SECRET` definido, a API
+> gera um segredo aleatório; o segredo conhecido que esteve no repositório é recusado.
 
 ---
 
@@ -207,7 +205,7 @@ propósito — o SQL é a fonte única do esquema. Ao criar a base de dados, o D
 | `candidato`, `ronda_candidato` | candidaturas (por `cand_orgao`) e quem concorre em cada volta |
 | `habilitacao` | caderno eleitoral |
 | `participacao` | **quem** votou (com data) |
-| `voto` | **em quem** se votou (sem utilizador nem data); `vot_cand_id` a `NULL` = branco; `vot_hash` = SHA-256 do recibo; `vot_integridade` = selo HMAC |
+| `voto` | **em quem** se votou (sem utilizador nem data); `vot_cand_id` a `NULL` = branco; `vot_hash` = valor aleatório que entra no selo; `vot_integridade` = selo HMAC |
 | `resultado` | apuramento de cada volta (a linha com `res_cand_id` a `NULL` são os brancos) |
 | `auditoria` | registo de ações, com `aud_hash_anterior`/`aud_hash_atual` encadeados |
 | `estudante_inscrito` | lista oficial de números de estudante |
@@ -306,13 +304,9 @@ Nas rotas protegidas envia-se `Authorization: Bearer <jwt>`.
 | `POST` | `/auth/password` | Muda a palavra-passe: `{"atual": "...", "nova": "..."}` |
 | `GET` | `/eleicoes?estado=` | Eleições visíveis: o eleitor só vê as publicadas em que está habilitado |
 | `GET` | `/eleicoes/{id}` | Eleição com candidatos e rondas |
-| `POST` | `/eleicoes/{id}/rondas/{numero}/votos` | `{"candidato_id": 3}` ou `{"branco": true}` → recibo · `409` se já votou |
+| `POST` | `/eleicoes/{id}/rondas/{numero}/votos` | `{"candidato_id": 3}` ou `{"branco": true}` → data do voto · `409` se já votou |
 | `GET` | `/eleicoes/{id}/participacao` | Diz se já votou na volta atual |
 | `GET` | `/eleicoes/{id}/resultados` | Votos por candidato, brancos, inválidos, participação e quórum · `409` para o eleitor antes de a volta encerrar |
-| `GET` | `/recibos/{codigo}/verificar` | Confirma que o voto foi contado (e que o selo está intacto), sem revelar a escolha |
-
-O recibo não fica guardado no servidor nem ligado ao eleitor, por isso não existe
-`GET /recibos`: o frontend guarda a cópia no dispositivo.
 
 ### Só para administradores
 
@@ -360,13 +354,14 @@ regras de estado e a auditoria se aplicam (as rotas soltas `/candidatos`, `/rond
 - Passwords guardadas em **Argon2** (`pwdlib[argon2]`); nunca são devolvidas pela API.
 - Tokens **JWT HS256** com `sub`, `nome_utilizador`, `perfil`, `iat`, `exp` e `jti`; o logout
   guarda o `jti` no Redis até o token expirar.
-- `JWT_SECRET` é obrigatório: sem ele a API recusa arrancar.
+- O segredo dos tokens nunca está no repositório: vem do `JWT_SECRET` ou é gerado ao acaso
+  no volume `segredos` (`app/security/segredos.py`).
 - A verificação de credenciais devolve sempre a **mesma mensagem**, para não revelar
   se um email existe; 5 falhas seguidas bloqueiam o email durante 15 minutos.
 - O token é validado em cada pedido; um utilizador inativo perde o acesso (`401`).
 - **Anonimato:** `participacao` (quem) e `voto` (em quem) não têm ligação; o voto não tem data
-  e o id é um UUID aleatório; a auditoria nunca regista votos; o recibo só existe no dispositivo
-  do eleitor (o servidor guarda o hash). Ao apurar, os votos são regravados por ordem
+  e o id é um UUID aleatório; a auditoria nunca regista votos; o eleitor não recebe nenhum código
+  que identifique o voto. Ao apurar, os votos são regravados por ordem
   aleatória, para a ordem de chegada não ficar na tabela (ver Próximos passos).
 - **Administradores:** entram só com e-mail e palavra-passe (não há dois fatores); o limite
   de tentativas de login protege contra palavras-passe adivinhadas.

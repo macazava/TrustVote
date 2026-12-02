@@ -6,8 +6,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 
 COPY requirements.txt .
+# /segredos: volume onde a API gera o segredo dos tokens e do selo dos votos (app/security/segredos.py).
+# Criada aqui com o dono appuser para o volume novo herdar essas permissões.
 RUN pip install --no-cache-dir -r requirements.txt \
-    && useradd --create-home appuser
+    && useradd --create-home appuser \
+    && mkdir -m 700 /segredos && chown appuser:appuser /segredos
 
 COPY --chown=appuser:appuser main.py .
 COPY --chown=appuser:appuser app ./app

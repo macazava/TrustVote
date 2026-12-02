@@ -299,15 +299,14 @@ Detalhes em [Backend/README.md](Backend/README.md).
 Estado atual, em resumo:
 
 **Backend** — feito: registo (com nº de estudante), login com JWT, TOTP opcional,
-gestão de eleições, candidaturas, rondas e caderno eleitoral, **voto anónimo com
-recibo**, verificação de recibo, contagem de resultados, estatísticas e resumo público.
+gestão de eleições, candidaturas, rondas e caderno eleitoral, **voto anónimo**,
+contagem de resultados, estatísticas e resumo público.
 
 Falta expor, no backend, as rotas que o frontend já invoca:
 
 | Rota em falta | Área |
 |---|---|
 | `GET /auditoria` | auditoria (RF11) |
-| `GET /recibos` | listagem de recibos — **não deve existir** por desenho: o servidor só guarda o hash do recibo; a cópia vive no `localStorage` do browser |
 
 Falta ainda: gravação do **apuramento** na tabela `resultado` (hoje é contado a cada
 pedido), **fecho automático** das rondas por `data_fim` (hoje é manual), **worker**
@@ -317,7 +316,7 @@ assíncrono, leitura a partir da réplica (`DATABASE_READ_HOST`) e uso real do R
 funcionalidade ainda não está disponível.
 
 > Nota: no `Frontend/js/models/api.js` as chamadas de voto, participação,
-> resultados, estatísticas e verificação de recibo estão marcadas com a opção `pend`.
+> resultados e estatísticas estão marcadas com a opção `pend`.
 > Isso é resíduo: essas rotas **já existem** no backend. Só o efeito secundário fica
 > estranho — um `404` real (ex.: eleição inexistente) é apresentado como
 > "funcionalidade ainda não disponível".

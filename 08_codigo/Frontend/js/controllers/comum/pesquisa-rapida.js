@@ -40,7 +40,6 @@ document.addEventListener("DOMContentLoaded", () => {
       run: () => b.click(),
     })),
     { grupo: "Ações", titulo: TV.prefs.isDark() ? "Mudar para o modo claro" : "Mudar para o modo escuro", icone: TV.prefs.isDark() ? "sun" : "moon", palavras: "tema escuro claro", run: () => document.querySelector("[data-theme-toggle]")?.click() },
-    { grupo: "Ações", titulo: "Verificar um recibo", detalhe: "Página pública", icone: "shield-check", palavras: "voto recibo codigo", run: () => (window.location.href = "verificar.html") },
     { grupo: "Ações", titulo: "Abrir o portal público", icone: "house", palavras: "inicio site", run: () => (window.location.href = "inicio.html") },
     { grupo: "Ações", titulo: "Terminar sessão", icone: "log-out", palavras: "sair logout", run: () => TV.session.logout() },
   ];
