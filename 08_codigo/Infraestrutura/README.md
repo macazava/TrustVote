@@ -133,7 +133,7 @@ exemplo) só serve para usar passwords próprias ou abrir o site à rede.
 | `TRUSTVOTE_DB_PASSWORD` | utilizador `trustvote`, usado pelo backend |
 | `REPLICATION_PASSWORD` | utilizador `replicator` (primário → réplica) |
 | `REDIS_PASSWORD` | autenticação do Redis |
-| `JWT_SECRET` | segredo dos tokens (pelo menos 16 caracteres) |
+| `JWT_SECRET` | segredo dos tokens; vazio = gerado ao acaso no volume `segredos` (recomendado) |
 | `NGINX_BIND_ADDRESS` | endereço onde o Nginx escuta (por defeito `127.0.0.1`; portas fixas `8080` e `8443`) |
 | `DB_WRITE_HOST`, `DB_READ_HOST`, `DB_*_NODE_ROLE`, `DB_*_UPSTREAM` | só para o failover manual (secção 8) |
 
@@ -378,8 +378,8 @@ replicação não substitui backups, porque os erros lógicos também são repli
   novos failovers nem mudança para replicação assíncrona.
 - **Sem réplica, os votos não têm proteção síncrona:** se o primário perder o disco nesse período,
   os votos gravados depois da queda da réplica perdem-se.
-- **Recibo perdido:** se a falha ocorrer depois de gravar e antes de responder, o voto conta, mas o
-  recibo não pode ser recuperado.
+- **Resposta perdida:** se a falha ocorrer depois de gravar e antes de responder, o voto conta, mas o
+  eleitor não vê a confirmação; ao repetir, recebe `409` (já votou).
 - **Escritas durante a falha:** a API responde `503` até haver novo primário e o eleitor tem de
   repetir o voto. Durante a passagem para assíncrona, uma escrita pode terminar em `504` e o voto
   contar na mesma.
@@ -421,8 +421,9 @@ replicação não substitui backups, porque os erros lógicos também são repli
 - A âncora `x-app` do `compose.yaml` constrói a imagem de `../Backend`; aplica-se com
   `docker compose up -d --build --wait` (o `--build` é o que garante que a imagem
   corresponde ao código atual).
-- As instâncias recebem as variáveis `DATABASE_*`, `APP_INSTANCE` e `JWT_SECRET`, que tem
-  de ser igual em ambas para um token valer em qualquer uma.
+- As instâncias recebem as variáveis `DATABASE_*` e `APP_INSTANCE`, e partilham o volume
+  `segredos`, onde a primeira a arrancar gera o segredo dos tokens e do selo dos votos:
+  as duas usam o mesmo, para um token valer em qualquer uma.
 - O nginx encaminha as páginas para o `frontend1` (ou para o `frontend2`, se o principal
   falhar) e `/api/` para as instâncias, sem o prefixo: `/api/eleicoes` chega à API como `/eleicoes`.
 - Se um ficheiro do frontend for substituído (`git pull`/`checkout`) com o site a correr e
@@ -440,12 +441,13 @@ CORS. O backend só autoriza, por omissão, `https://127.0.0.1:8443` e `https://
 
 ### `JWT_SECRET`: contentores vs. API local
 
-- Os contentores recebem o `JWT_SECRET` do `.env` **desta** pasta.
-- A API corrida localmente na porta `8001` lê o `Backend/.env`, que não define
-  `JWT_SECRET`, e usa por isso o segredo de desenvolvimento.
-- Consequência prática: **um token obtido em `https://127.0.0.1:8443` não é aceite em
-  `localhost:8001`**, e vice-versa. Se precisares de alternar, define o mesmo valor nos
-  dois `.env`.
+- Sem `JWT_SECRET` no `.env` desta pasta, os contentores geram um segredo aleatório no
+  volume `segredos` (cada PC tem o seu; nada fica no repositório). O valor antigo
+  `trustvote-segredo-local-desenvolvimento`, que esteve no repositório, nunca é aceite.
+- A API local (`python main.py`, porta `8001`) copia esses segredos para o `Backend/.env`
+  ao criá-lo, para usar os mesmos tokens e selar os votos com o mesmo segredo.
+- Apagar o volume `segredos` sem apagar a BD invalida os selos dos votos já feitos:
+  `docker compose down -v` apaga os dois juntos.
 
 ---
 
@@ -469,7 +471,7 @@ responder `503`); congelada que acorda como segundo primário (cercada e reconst
 completo com papéis trocados; instalação nova com volumes vazios.
 
 A repetição de um voto é segura, porque a restrição única recusa o segundo voto com `409`. Num
-teste anterior, um eleitor ficou com o voto contado mas sem recibo.
+teste anterior, um eleitor ficou com o voto contado mas sem ver a confirmação.
 
 | # | Teste | Resultado |
 |---|---|---|

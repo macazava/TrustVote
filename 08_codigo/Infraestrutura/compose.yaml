@@ -19,7 +19,9 @@ x-dns-rapido: &dns-rapido
 
 # ---------------------------------------------------------------------------
 # Servidores de aplicação: duas instâncias da API (imagem de ../Backend).
-# Partilham o JWT_SECRET, para um token valer em qualquer uma delas.
+# Partilham o volume `segredos`: a primeira a arrancar gera aí o segredo dos tokens e do
+# selo dos votos, e a outra lê o mesmo, para um token valer em qualquer uma delas.
+# Um JWT_SECRET no .env substitui o segredo gerado (nunca fica nada no repositório).
 # ---------------------------------------------------------------------------
 x-app: &app
   <<: [ *restart, *dns-rapido ]
@@ -37,7 +39,9 @@ x-app: &app
     REDIS_HOST: redis
     REDIS_PORT: "6379"
     REDIS_PASSWORD: ${REDIS_PASSWORD:-1234}
-    JWT_SECRET: ${JWT_SECRET:-trustvote-segredo-local-desenvolvimento}
+    JWT_SECRET: ${JWT_SECRET:-}
+  volumes:
+    - segredos:/segredos
   healthcheck:
     test: [ "CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=2)" ]
     interval: 5s
@@ -252,3 +256,5 @@ volumes:
   pg-primary-data:
   pg-replica-data:
   redis-data:
+  # Segredo dos tokens e do selo dos votos (gerado pela API; não apagar sem apagar a BD).
+  segredos:

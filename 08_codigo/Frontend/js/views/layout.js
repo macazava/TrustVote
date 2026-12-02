@@ -72,7 +72,6 @@
         <a href="calendario.html#como-votar">Como votar</a>
         <a href="como-funciona.html">Como funciona</a>
         <a href="resultados.html">Resultados</a>
-        <a href="verificar.html">Verificar o meu voto</a>
       </div>
       <div>
         <b>ELEITOR</b>

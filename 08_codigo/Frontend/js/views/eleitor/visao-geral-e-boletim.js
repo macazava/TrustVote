@@ -8,7 +8,7 @@
   const v = (TV.voterView = TV.voterView || {});
 
   // ===== Visão geral =====
-  // d = { e, lista, recibos, votou, user, hoje, saudacao, subtitulo }
+  // d = { e, lista, votou, user, hoje, saudacao, subtitulo }
 
   // Eleição em destaque: o que fazer agora, quanto tempo falta e em que passo está
   const focusCard = (e) => `
@@ -18,7 +18,7 @@
         <small class="ov-focus-kicker">${e.votou ? "VOTO REGISTADO" : e.aberta ? "A SUA PRÓXIMA AÇÃO" : "PRÓXIMA ELEIÇÃO"} · ${e.ano}</small>
         <h2>${escapeHtml(e.titulo)}</h2>
         <p class="ov-focus-text">${e.votou
-          ? "O seu voto já foi contado. Pode consultar o recibo e, quando a votação fechar, os resultados."
+          ? "O seu voto já foi contado. Quando a votação fechar, pode consultar os resultados."
           : e.aberta
             ? `Tem ${e.candidatosRonda.length} candidaturas no boletim. Votar demora cerca de um minuto.`
             : "A votação ainda não abriu. Adicione as datas ao seu calendário para não se esquecer."}</p>
@@ -33,27 +33,26 @@
     </article>`;
 
   // Atalhos com um número ou estado em cada um
-  function shortcuts({ lista, recibos, votou }) {
+  function shortcuts({ lista }) {
     const abertas = lista.filter((x) => x.aberta && !x.votou).length;
     const encerradas = lista.filter((x) => x.estado === "encerrada").length;
-    const documentos = recibos.length || lista.filter((x) => x.votou).length;
     return `
       <nav class="help-shortcuts ov-shortcuts" aria-label="Atalhos">
         ${v.atalho({ icone: "vote", titulo: "Eleições", texto: abertas ? `${abertas} à espera do seu voto` : "Nenhuma à espera do seu voto", attrs: { "data-go": "elections" } })}
-        ${v.atalho({ icone: "inbox", titulo: "Recibos", texto: documentos ? `${documentos} ${documentos === 1 ? "documento" : "documentos"}` : votou ? "Comprovativo disponível" : "Disponível depois de votar", attrs: { "data-go": "receipts" } })}
         ${v.atalho({ icone: "chart-column", titulo: "Resultados", texto: encerradas ? `${encerradas} ${encerradas === 1 ? "eleição apurada" : "eleições apuradas"}` : "Publicados após o fecho", attrs: { "data-go": "results" } })}
       </nav>`;
   }
 
-  // Atividade: votos (data do servidor ou do recibo) e criação da conta, do mais recente para o mais antigo
-  function activity({ lista, recibos, user }) {
+  // Atividade: votos (data do servidor) e criação da conta, do mais recente para o mais antigo
+  function activity({ lista, user }) {
     const itens = lista
       .filter((x) => x.votou)
-      .map((x) => {
-        const recibo = recibos.find((r) => r.eleicao_id === x.id);
-        const data = (x.participacao && x.participacao.data) || (recibo && recibo.data);
-        return { data, icone: "circle-check", titulo: `Votou em ${x.titulo}`, texto: recibo ? "Recibo guardado neste dispositivo" : "Comprovativo de participação disponível" };
-      });
+      .map((x) => ({
+        data: x.participacao && x.participacao.data,
+        icone: "circle-check",
+        titulo: `Votou em ${x.titulo}`,
+        texto: "Voto registado, sem indicar a escolha",
+      }));
     if (user.data_registo) itens.push({ data: user.data_registo, icone: "user-check", titulo: "Conta de eleitor criada", texto: "Credencial verificada pela instituição" });
     itens.sort((a, b) => Date.parse(b.data || 0) - Date.parse(a.data || 0));
     return `
@@ -63,7 +62,6 @@
           ? `<ol class="ov-activity">${itens.slice(0, 4).map((i) => `
               <li><span>${TV.icon(i.icone)}</span><div><b>${escapeHtml(i.titulo)}</b><small>${escapeHtml(i.texto)}</small></div><time>${i.data ? dateTime(i.data) : "—"}</time></li>`).join("")}</ol>`
           : '<p class="muted">Ainda não há atividade.</p>'}
-        <button class="link-button" type="button" data-go="receipts">Ver os meus recibos ${TV.icon("arrow-right")}</button>
       </article>`;
   }
 
@@ -153,22 +151,16 @@
       </div>
     </article>`;
 
-  // ===== Boletim · passo 3: voto depositado (recibo = null quando já tinha votado) =====
+  // ===== Boletim · passo 3: voto depositado (agora = false quando já tinha votado) =====
   // O selo entra com uma animação de carimbo (css/paginas/paineis/boletim.css)
-  const donePage = (recibo) => `
+  const donePage = (agora) => `
     <article class="dash-card ballot ballot-done">
       ${ballotSteps(3)}
       <span class="seal-icon seal-stamp">${TV.icon("check")}</span>
       <p class="eyebrow">VOTO DEPOSITADO E SELADO</p>
-      <h1 tabindex="-1">${recibo ? "O seu voto foi registado." : "Já votou nesta eleição."}</h1>
-      <p class="muted">${recibo ? "Obrigado por participar. Guarde o recibo como comprovativo." : "Cada eleitor só pode votar uma vez por ronda."}</p>
-      ${recibo ? `<div class="receipt-code"><small>CÓDIGO DO RECIBO</small><b>${escapeHtml(recibo.recibo)}</b></div>
-         <div class="ballot-done-actions">
-           <button class="button button-outline" type="button" data-download-receipt>${TV.icon("download")} Descarregar recibo (PDF)</button>
-           <button class="link-button" type="button" data-copy="${escapeHtml(recibo.recibo)}">${TV.icon("copy")} Copiar código</button>
-         </div>
-         ${v.receiptQr(recibo, true)}` : ""}
-      <button class="button button-primary" type="button" data-go="receipts">Continuar para o recibo ${TV.icon("arrow-right")}</button>
+      <h1 tabindex="-1">${agora ? "O seu voto foi registado." : "Já votou nesta eleição."}</h1>
+      <p class="muted">${agora ? "Obrigado por participar. O voto é secreto: ninguém fica a saber em quem votou." : "Cada eleitor só pode votar uma vez por ronda."}</p>
+      <button class="button button-primary" type="button" data-go="overview">Voltar à visão geral ${TV.icon("arrow-right")}</button>
     </article>`;
 
   Object.assign(v, { overviewPage, ballotPage, reviewPage, donePage });

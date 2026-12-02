@@ -201,9 +201,9 @@ def main():
     finais = Counter(estado for estado, _ in votacao.resultados.values())
     repetiram = sum(1 for _, tentativas in votacao.resultados.values() if tentativas > 1)
     confirmados = finais[201]
-    sem_recibo = sum(1 for estado, tentativas in votacao.resultados.values() if estado == 409 and tentativas > 1)
+    sem_resposta = sum(1 for estado, tentativas in votacao.resultados.values() if estado == 409 and tentativas > 1)
     print("Resultado final por eleitor:", dict(finais))
-    print("Eleitores que repetiram:", repetiram, "| voto contado sem recibo:", sem_recibo)
+    print("Eleitores que repetiram:", repetiram, "| voto contado sem resposta:", sem_resposta)
     if votacao.erros:
         primeiro, ultimo = votacao.erros[0][0], votacao.erros[-1][0]
         print(f"Erros temporários: {len(votacao.erros)} entre {primeiro:.1f} s e {ultimo:.1f} s ({dict(Counter(e for _, e in votacao.erros))})")
@@ -226,8 +226,8 @@ def main():
 
     votos, participacoes = map(int, no_primario.split("|"))
     aprovado = (
-        votos == participacoes == confirmados + sem_recibo
-        and confirmados + sem_recibo == eleitores
+        votos == participacoes == confirmados + sem_resposta
+        and confirmados + sem_resposta == eleitores
         and no_primario == na_replica
         and sincronizada
     )

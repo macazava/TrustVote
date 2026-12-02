@@ -1,5 +1,5 @@
 /* View · QR code em SVG, gerado no browser (TrustVote.qr)
-   Usado no recibo do voto: o QR abre a página pública de verificação com o código já preenchido.
+   Usado na ativação da autenticação de dois fatores: o QR leva o URI otpauth:// à aplicação autenticadora.
    Implementação própria da norma QR (modo byte, correção de erros nível M, versões 1 a 10),
    seguindo o algoritmo de referência de Project Nayuki (licença MIT). Chega para endereços até ~210 caracteres. */
 (function () {
@@ -248,8 +248,5 @@
     return `<svg class="qr-code" viewBox="0 0 ${n + 8} ${n + 8}" role="img" aria-label="${TV.format ? TV.format.escapeHtml(rotulo) : rotulo}" shape-rendering="crispEdges"><rect width="100%" height="100%" class="qr-code-bg"></rect><path d="${d}" class="qr-code-fg"></path></svg>`;
   }
 
-  // Endereço da página pública de verificação para um código de recibo
-  const verifyUrl = (codigo) => new URL(`verificar.html?codigo=${encodeURIComponent(codigo)}`, window.location.href).href;
-
-  TV.qr = { gerar, svg, verifyUrl };
+  TV.qr = { gerar, svg };
 })();
