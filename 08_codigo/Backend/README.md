@@ -32,7 +32,6 @@ duas instâncias de aplicação definidas na infraestrutura Docker
 | Auditoria (RF11) | Todas as ações da equipa, logins e alterações de conta ficam em `auditoria`, numa **cadeia de hashes** verificável. Os votos nunca passam pela auditoria |
 | Contas | Mudança de palavra-passe, reposição pelo administrador, **logout real** (token revogado no Redis) e limite de tentativas de login |
 | Registo | Aberto por omissão; com `REGISTO_RESTRITO=true`, só os números da **lista oficial de inscritos** |
-| Sondagem | Intenção de voto anónima (quem respondeu e o que respondeu em tabelas separadas), com projeção bayesiana |
 | Autorização | Dependências `utilizador_atual` (401) e `exigir_administrador` (403) |
 | Base de dados | Ligação ao PostgreSQL via SQLAlchemy; esquema aplicado pelos scripts SQL canónicos; leituras públicas na réplica |
 | Erros | Exceções de negócio traduzidas automaticamente em `400` / `403` / `404` / `409` / `429` |
@@ -108,7 +107,7 @@ Backend/
 │   ├── models/          # tabelas SQLAlchemy (ut_*, ele_*, cand_*, ron_*, vot_*, res_*, aud_*, ...)
 │   ├── schemas/         # validação Pydantic (entrada e resposta)
 │   ├── repositories/    # acesso à base de dados
-│   ├── services/        # regras de negócio (apuramento.py, auditoria.py, sondagem.py, ...)
+│   ├── services/        # regras de negócio (apuramento.py, auditoria.py, previsao.py, ...)
 │   ├── routers/         # rotas HTTP, agrupadas por prefixo
 │   ├── security/        # tokens.py (JWT), integridade.py (selo dos votos), dependencias.py, totp.py (códigos TOTP)
 │   ├── testes/          # espaço para testes (teste_top.py ainda vazio)
@@ -211,7 +210,6 @@ propósito — o SQL é a fonte única do esquema. Ao criar a base de dados, o D
 | `voto` | **em quem** se votou (sem utilizador nem data); `vot_cand_id` a `NULL` = branco; `vot_hash` = SHA-256 do recibo; `vot_integridade` = selo HMAC |
 | `resultado` | apuramento de cada volta (a linha com `res_cand_id` a `NULL` são os brancos) |
 | `auditoria` | registo de ações, com `aud_hash_anterior`/`aud_hash_atual` encadeados |
-| `sondagem_participacao`, `sondagem_resposta` | quem respondeu à sondagem / o que respondeu, sem ligação entre si |
 | `estudante_inscrito` | lista oficial de números de estudante |
 
 **Importante:** o PostgreSQL só executa este ficheiro **na primeira inicialização**, quando
@@ -312,8 +310,6 @@ Nas rotas protegidas envia-se `Authorization: Bearer <jwt>`.
 | `GET` | `/eleicoes/{id}/participacao` | Diz se já votou na volta atual |
 | `GET` | `/eleicoes/{id}/resultados` | Votos por candidato, brancos, inválidos, participação e quórum · `409` para o eleitor antes de a volta encerrar |
 | `GET` | `/recibos/{codigo}/verificar` | Confirma que o voto foi contado (e que o selo está intacto), sem revelar a escolha |
-| `GET` | `/eleicoes/{id}/sondagem` | Projeção da sondagem e se o utilizador já respondeu |
-| `POST` | `/eleicoes/{id}/sondagem/respostas` | `{"candidato_id": 3}` · uma resposta por eleitor (`409` à segunda) |
 
 O recibo não fica guardado no servidor nem ligado ao eleitor, por isso não existe
 `GET /recibos`: o frontend guarda a cópia no dispositivo.
@@ -386,15 +382,14 @@ regras de estado e a auditoria se aplicam (as rotas soltas `/candidatos`, `/rond
 ```powershell
 cd "C:\...\08_codigo\Backend"
 docker build -t trustvote-backend .
-docker run --rm --name trustvote-api -p 8001:8001 trustvote-backend
+docker run --rm --name trustvote-api -p 8001:8080 trustvote-backend
 ```
 
-Se a porta `8001` já estiver ocupada, publica noutra, por exemplo `-p 8002:8001`,
-e abre <http://localhost:8002/>.
+Abre <http://localhost:8001/docs>. Dentro do contentor a API escuta na porta `8080`
+(a mesma que o nginx do Compose usa para falar com `servidor1`/`servidor2`).
 
-> A imagem inclui a pasta `app/` (importada pelo `main.py`) e a porta é
-> configurável por `APP_PORT` (por omissão `8001`), para poder entrar no Compose
-> da infraestrutura sem alterações ao código.
+> A imagem só leva `main.py`, `app/` e `basedados/migracoes/` (o `.dockerignore` deixa
+> de fora `.env`, `config/` e caches). A porta interna é configurável por `APP_PORT`.
 
 Para a stack completa (nginx, duas instâncias da API, PostgreSQL com réplica, Redis e
 monitor), usa o `docker compose` de [`../Infraestrutura`](../Infraestrutura/README.md).

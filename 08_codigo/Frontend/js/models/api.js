@@ -73,11 +73,6 @@
       verificar: () => get("/auditoria/verificar"),
     },
 
-    sondagem: {
-      obter: (id) => get(`/eleicoes/${id}/sondagem`),
-      responder: (id, candidatoId) => post(`/eleicoes/${id}/sondagem/respostas`, { candidato_id: candidatoId }),
-    },
-
     publico: {
       resumo: () => get("/publico/resumo", { auth: false }),
       historico: () => get("/publico/historico", { auth: false }),
@@ -89,6 +84,11 @@
       enviar: (dados) => post("/contactos", dados, { auth: false }),
       listar: () => get("/contactos"),
       marcar: (id, lida) => patch(`/contactos/${id}`, { lida }),
+    },
+
+    // Previsão IA (apenas administradores)
+    ia: {
+      previsaoProxima: () => get("/ia/previsao-proxima"),
     },
   };
 })();

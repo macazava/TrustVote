@@ -1,0 +1,14 @@
+# A imagem só leva main.py, app/ e basedados/migracoes (ver Dockerfile).
+# Tudo o resto fica fora do contexto de build — em especial segredos locais.
+.env
+.env.*
+.venv/
+venv/
+__pycache__/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+config/
+README.md
+Dockerfile
+.dockerignore

@@ -155,7 +155,7 @@
     registarReveal();
 
     // ===== Barras: crescem de 0 até ao valor (scaleX) =====
-    const seletorBarras = ".bar > i, .el-period-bar > i, .results-turnout-bar > i, .bar-chart-track > i, .poll-bar > i, .column-chart-track > i, .rank-track > i, .kpi-bar > i, .enroll-progress .preview-track > span";
+    const seletorBarras = ".bar > i, .el-period-bar > i, .results-turnout-bar > i, .bar-chart-track > i, .column-chart-track > i, .rank-track > i, .kpi-bar > i, .enroll-progress .preview-track > span";
     const barras = new IntersectionObserver(
       (entradas) =>
         entradas.forEach((e) => {

@@ -112,16 +112,17 @@ O **esquema da base de dados** não é duplicado aqui: é montado diretamente de
 
 ## 4. Arranque rápido e `.env`
 
-Num PC acabado de clonar basta criar o `.env` a partir do exemplo e arrancar:
+Num PC acabado de clonar não é preciso configurar nada:
 
 ```powershell
 cd 08_codigo\Infraestrutura
-copy .env.example .env
 docker compose up -d --build --wait
 ```
 
 Abra `https://127.0.0.1:8443` e aceite o aviso do certificado (ver secção 5).
-As passwords vêm só do `.env`: o `docker compose` recusa arrancar se faltar alguma.
+As portas são fixas e iguais em todos os PCs (`8080`, `8443`; debug `15432`, `15433`, `5050`).
+Sem `.env`, o compose usa os valores locais do `.env.example`. Um `.env` (copiado do
+exemplo) só serve para usar passwords próprias ou abrir o site à rede.
 
 > Se mudar as passwords **depois** de a BD ter sido criada, os volumes antigos continuam com as
 > passwords antigas: apague-os com `docker compose down -v` (perde os dados) e volte a arrancar.
@@ -133,7 +134,7 @@ As passwords vêm só do `.env`: o `docker compose` recusa arrancar se faltar al
 | `REPLICATION_PASSWORD` | utilizador `replicator` (primário → réplica) |
 | `REDIS_PASSWORD` | autenticação do Redis |
 | `JWT_SECRET` | segredo dos tokens (pelo menos 16 caracteres) |
-| `NGINX_BIND_ADDRESS` / `NGINX_HTTP_PORT` | endereço e porta HTTP do Nginx (por defeito `127.0.0.1:8080`; HTTPS usa `8443`) |
+| `NGINX_BIND_ADDRESS` | endereço onde o Nginx escuta (por defeito `127.0.0.1`; portas fixas `8080` e `8443`) |
 | `DB_WRITE_HOST`, `DB_READ_HOST`, `DB_*_NODE_ROLE`, `DB_*_UPSTREAM` | só para o failover manual (secção 8) |
 
 Os valores do `.env.example` servem só para desenvolvimento local; numa demonstração aberta à

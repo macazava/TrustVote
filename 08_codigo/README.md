@@ -111,17 +111,25 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r Backend\requirements.txt
 ```
 
-### Passo 1 — Criar o `.env` da infraestrutura (só na primeira vez)
+### Passo 1 — Nada a configurar
 
-```powershell
-cd "C:\...\08_codigo\Infraestrutura"
-copy .env.example .env
-# Abre o .env e substitui TODOS os valores "mudar_*" por passwords próprias.
-```
+Depois de clonar não é preciso criar nenhum ficheiro: o `compose.yaml` já traz valores
+locais por omissão e as **portas são fixas e iguais para toda a equipa**:
 
-### Passo 2 — Gerar o certificado HTTPS local (só na primeira vez)
+| Porta | Serviço |
+|---|---|
+| `8443` | site + API em HTTPS (<https://127.0.0.1:8443>) |
+| `8080` | HTTP, redireciona para a `8443` |
+| `15432` / `15433` / `5050` | só com `compose.debug.yaml`: BD primária, réplica e pgAdmin |
 
-Na pasta `Infraestrutura`, gera certificados próprios para este computador:
+Um `Infraestrutura\.env` (copiado do `.env.example`) só é preciso para usar passwords
+próprias ou abrir o site à rede (`NGINX_BIND_ADDRESS=0.0.0.0`).
+
+### Passo 2 — (Opcional) Certificado HTTPS confiável
+
+Se a pasta `docker\nginx\certs` estiver vazia, o nginx cria sozinho um certificado
+autoassinado ao arrancar — basta aceitar o aviso do browser. Para não ter o aviso, na
+pasta `Infraestrutura` gera certificados próprios para este computador:
 
 ```powershell
 mkcert -install
@@ -299,7 +307,6 @@ Falta expor, no backend, as rotas que o frontend já invoca:
 | Rota em falta | Área |
 |---|---|
 | `GET /auditoria` | auditoria (RF11) |
-| `GET /eleicoes/{id}/sondagem`, `POST /eleicoes/{id}/sondagem/respostas` | sondagem |
 | `GET /recibos` | listagem de recibos — **não deve existir** por desenho: o servidor só guarda o hash do recibo; a cópia vive no `localStorage` do browser |
 
 Falta ainda: gravação do **apuramento** na tabela `resultado` (hoje é contado a cada
@@ -339,8 +346,8 @@ Listas completas em [Backend > Próximos passos](Backend/README.md) e
 | "Não foi possível contactar o servidor" no browser | Confirma `docker compose ps`, testa `https://127.0.0.1:8443/api/health` e verifica se o certificado local é confiável. Se o erro persistir, atualiza a página sem cache (Ctrl+F5). |
 | `503` / "Serviço temporariamente indisponível" | A API está viva mas sem acesso à base de dados. Confirma `docker compose ps` e testa `https://127.0.0.1:8443/api/health`. |
 | `Resource is still in use` no `docker network rm` | Ficou um contentor órfão (tipicamente o `pgadmin`, ao descer sem o `compose.debug.yaml`). Usa `down --remove-orphans`. |
-| `docker compose up` recusa arrancar | Falta uma password no `.env` da Infraestrutura. Copia o `.env.example` e preenche os `mudar_*`. |
-| `port is already allocated` | A porta está ocupada (ex.: outro PostgreSQL na `5432`). Fecha o processo ou muda a porta no `.env`. |
+| Login falha / API em `503` depois de mudar passwords no `.env` | A BD guardou as passwords com que foi criada. Usa as mesmas no `.env`, ou apaga o `.env` (volta aos valores por omissão) ou os volumes com `docker compose down -v` (perde os dados). |
+| `port is already allocated` | As portas são fixas (`8080`, `8443`; debug `15432`, `15433`, `5050`). Fecha o programa que está a usar essa porta (ex.: outra stack Docker) e volta a arrancar. |
 | HTTP não abre diretamente a aplicação | É esperado: `http://127.0.0.1:8080` redireciona para `https://127.0.0.1:8443`. |
 | Tabelas novas não aparecem na BD | Os scripts SQL só correm com o volume vazio. Ver [Infraestrutura > Scripts de inicialização](Infraestrutura/README.md). |
 | `docker compose` não responde | O Docker Desktop está desligado. Confirma com `docker info`. |

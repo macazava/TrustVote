@@ -11,7 +11,5 @@ COMMENT ON TABLE participacao IS 'Quem votou em cada volta (sem dizer em quem): 
 COMMENT ON TABLE voto IS 'Em quem se votou, sem utilizador nem data; selo HMAC e hash do recibo.';
 COMMENT ON TABLE resultado IS 'Apuramento de cada volta (a linha sem candidato são os votos em branco).';
 COMMENT ON TABLE auditoria IS 'Registo de ações, encadeado por hashes (deteta alterações e apagamentos).';
-COMMENT ON TABLE sondagem_participacao IS 'Quem respondeu à sondagem (sem a resposta).';
-COMMENT ON TABLE sondagem_resposta IS 'Respostas da sondagem (sem quem respondeu).';
 COMMENT ON TABLE estudante_inscrito IS 'Lista oficial de números de estudante (registo restrito).';
 COMMENT ON TABLE schema_migracao IS 'Migrações já aplicadas a esta base de dados (app/migracoes.py).';

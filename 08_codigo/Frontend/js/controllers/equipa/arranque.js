@@ -39,6 +39,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     candidates: team.renderCandidates,
     voters: team.renderVoters,
     results: team.renderResults,
+    forecast: team.renderForecast,
     messages: team.renderMessages,
     audit: team.renderAudit,
     profile: team.renderProfile,

@@ -2,7 +2,7 @@
    - Depois de sair de um campo, o erro aparece logo por baixo dele e atualiza-se a cada tecla.
    - Ao submeter com erros, o pedido não segue: todos os erros aparecem e o foco vai para o primeiro.
    - As regras são as do próprio HTML (required, type="email", minlength, pattern + title…).
-   Formulários com escolha obrigatória por rádio (boletim, sondagem) e janelas (<form method="dialog">) ficam como estavam. */
+   Formulários com escolha obrigatória por rádio (boletim) e janelas (<form method="dialog">) ficam como estavam. */
 (function () {
   "use strict";
 

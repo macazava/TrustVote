@@ -166,26 +166,6 @@ CREATE TABLE auditoria (
 );
 
 -- ============================================
--- SONDAGEM (intenção de voto, sem valor eleitoral)
--- Como no voto: quem respondeu e o que respondeu ficam em tabelas separadas.
--- ============================================
-CREATE TABLE sondagem_participacao (
-    sp_ele_id BIGINT NOT NULL,
-    sp_ut_id BIGINT NOT NULL,
-    PRIMARY KEY (sp_ele_id, sp_ut_id),
-    CONSTRAINT sp_fk_eleicao FOREIGN KEY (sp_ele_id) REFERENCES eleicao (ele_id) ON DELETE CASCADE,
-    CONSTRAINT sp_fk_utilizador FOREIGN KEY (sp_ut_id) REFERENCES utilizador (ut_id) ON DELETE CASCADE
-);
-
-CREATE TABLE sondagem_resposta (
-    sr_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    sr_ele_id BIGINT NOT NULL,
-    sr_cand_id BIGINT NOT NULL,
-    CONSTRAINT sr_fk_eleicao FOREIGN KEY (sr_ele_id) REFERENCES eleicao (ele_id) ON DELETE CASCADE,
-    CONSTRAINT sr_fk_candidato FOREIGN KEY (sr_cand_id) REFERENCES candidato (cand_id) ON DELETE CASCADE
-);
-
--- ============================================
 -- ESTUDANTE_INSCRITO (lista oficial de números de estudante)
 -- Com REGISTO_RESTRITO=true, só estes números podem criar conta.
 -- ============================================
@@ -203,4 +183,3 @@ CREATE INDEX ix_candidato_eleicao ON candidato (cand_ele_id);
 CREATE INDEX ix_voto_ronda_candidato ON voto (vot_ron_id, vot_cand_id);
 CREATE INDEX ix_auditoria_utilizador ON auditoria (aud_ut_id);
 CREATE INDEX ix_auditoria_acao_data ON auditoria (aud_acao, aud_data);
-CREATE INDEX ix_sondagem_resposta_eleicao ON sondagem_resposta (sr_ele_id);

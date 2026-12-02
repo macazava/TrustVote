@@ -42,7 +42,6 @@
         ${v.atalho({ icone: "vote", titulo: "Eleições", texto: abertas ? `${abertas} à espera do seu voto` : "Nenhuma à espera do seu voto", attrs: { "data-go": "elections" } })}
         ${v.atalho({ icone: "inbox", titulo: "Recibos", texto: documentos ? `${documentos} ${documentos === 1 ? "documento" : "documentos"}` : votou ? "Comprovativo disponível" : "Disponível depois de votar", attrs: { "data-go": "receipts" } })}
         ${v.atalho({ icone: "chart-column", titulo: "Resultados", texto: encerradas ? `${encerradas} ${encerradas === 1 ? "eleição apurada" : "eleições apuradas"}` : "Publicados após o fecho", attrs: { "data-go": "results" } })}
-        ${v.atalho({ icone: "message-circle", titulo: "Sondagem", texto: "Dê a sua opinião, de forma anónima", attrs: { "data-go": "poll" } })}
       </nav>`;
   }
 
