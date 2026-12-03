@@ -1,4 +1,4 @@
-"""Endpoints de votação, resultados e resumo público."""
+"""Endpoints de votação, recibos, resultados e resumo público."""
 
 import asyncio
 import json
@@ -41,7 +41,7 @@ def votar(
     sessao: Session = Depends(obter_sessao),
     utilizador: Utilizador = Depends(utilizador_atual),
 ):
-    """Deposita o voto (num candidato ou em branco) e devolve a data em que foi depositado."""
+    """Deposita o voto (num candidato ou em branco) e devolve o recibo."""
     return servico.votar(sessao, eleicao_id, numero, dados.candidato_id, utilizador)
 
 

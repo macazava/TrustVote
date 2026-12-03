@@ -23,8 +23,10 @@ class VotoPedido(BaseModel):
 
 
 class VotoResposta(BaseModel):
-    """Confirmação de que o voto foi depositado (nunca diz em quem)."""
+    """Recibo do voto: só o eleitor o fica a ter, o servidor guarda apenas o hash."""
 
+    recibo: str
+    hash: str
     data: datetime
 
 

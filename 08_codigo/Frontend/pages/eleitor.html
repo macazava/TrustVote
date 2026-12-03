@@ -25,6 +25,7 @@
     <script defer src="../js/views/componentes.js"></script>
     <!-- Gerador de QR code: só para ativar a autenticação de dois fatores no perfil -->
     <script defer src="../js/views/qr.js"></script>
+    <script defer src="../js/views/recibo-pdf.js"></script>
     <script defer src="../js/controllers/comum/validacao.js"></script>
     <!-- View: desenho do HTML -->
     <script defer src="../js/views/dois-fatores.js"></script>
@@ -33,6 +34,7 @@
     <script defer src="../js/views/eleitor/visao-geral-e-boletim.js"></script>
     <script defer src="../js/views/resultados.js"></script>
     <script defer src="../js/views/eleitor/resultados.js"></script>
+    <script defer src="../js/views/eleitor/recibos.js"></script>
     <script defer src="../js/views/eleitor/perfil.js"></script>
     <!-- Controller: o que acontece em cada página -->
     <script defer src="../js/controllers/comum/menu.js"></script>
@@ -42,9 +44,11 @@
     <script defer src="../js/controllers/comum/agenda.js"></script>
     <script defer src="../js/controllers/comum/palavra-passe.js"></script>
     <script defer src="../js/controllers/comum/dois-fatores.js"></script>
+    <script defer src="../js/controllers/comum/descarregar.js"></script>
     <script defer src="../js/controllers/eleitor/eleicoes.js"></script>
     <script defer src="../js/controllers/eleitor/boletim.js"></script>
     <script defer src="../js/controllers/eleitor/resultados.js"></script>
+    <script defer src="../js/controllers/eleitor/recibos.js"></script>
     <script defer src="../js/controllers/eleitor/perfil.js"></script>
     <script defer src="../js/controllers/eleitor/arranque.js"></script>
     <script defer src="../js/motion.js"></script>
@@ -70,6 +74,7 @@
             <button class="panel-link active" type="button" data-view="overview">Visão
                 geral</button>
             <button class="panel-link" type="button" data-view="elections">Eleições</button>
+            <button class="panel-link" type="button" data-view="receipts">Recibos</button>
             <button class="panel-link" type="button" data-view="results">Resultados</button>
             <button class="panel-link" type="button" data-view="help">Ajuda</button>
         </nav>
@@ -110,6 +115,10 @@
 
             <!-- RESULTADOS -->
             <section class="view-panel" data-panel="results"></section>
+
+
+            <!-- RECIBOS -->
+            <section class="view-panel" data-panel="receipts"></section>
 
 
             <!-- AJUDA -->

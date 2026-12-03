@@ -24,7 +24,7 @@ duas instâncias de aplicação definidas na infraestrutura Docker
 | Dois fatores | **TOTP (RFC 6238)** por utilizador: `POST /auth/totp/configurar`, `/ativar` e `/desativar` (segredo em `ut_totp_secret`, estado em `ut_totp_ativo`; lógica em [`app/security/totp.py`](app/security/totp.py)) |
 | Elegibilidade | **Auto-habilitação**: ao registar-se, o eleitor fica habilitado nas eleições ainda não encerradas (tabela `habilitacao`) |
 | Gestão de eleições | `eleicao`, `candidato` (por **órgão social** e **lista**), `ronda`, `ronda_candidato` e `habilitacao`, com o ciclo rascunho → agendada → em curso → encerrada |
-| Voto | Transação única em `participacao` + `voto`, um voto por volta, **voto em branco**, selo HMAC em cada voto |
+| Voto | Transação única em `participacao` + `voto`, um voto por volta, **voto em branco**, recibo verificável |
 | Integridade | Cada voto leva um **selo HMAC-SHA256**; um voto alterado ou inserido fora da API não conta. `GET /eleicoes/{id}/integridade` compara também a urna com as participações |
 | Apuramento | Ao encerrar uma volta, a contagem é gravada em `resultado` e a volta passa a `apurada`; com **quórum** configurável por eleição |
 | Tarefas automáticas | [`app/tarefas.py`](app/tarefas.py): inicia eleições agendadas, abre a 2.ª volta e fecha/apura as voltas na hora de fim |
@@ -205,7 +205,7 @@ propósito — o SQL é a fonte única do esquema. Ao criar a base de dados, o D
 | `candidato`, `ronda_candidato` | candidaturas (por `cand_orgao`) e quem concorre em cada volta |
 | `habilitacao` | caderno eleitoral |
 | `participacao` | **quem** votou (com data) |
-| `voto` | **em quem** se votou (sem utilizador nem data); `vot_cand_id` a `NULL` = branco; `vot_hash` = valor aleatório que entra no selo; `vot_integridade` = selo HMAC |
+| `voto` | **em quem** se votou (sem utilizador nem data); `vot_cand_id` a `NULL` = branco; `vot_hash` = SHA-256 do recibo; `vot_integridade` = selo HMAC |
 | `resultado` | apuramento de cada volta (a linha com `res_cand_id` a `NULL` são os brancos) |
 | `auditoria` | registo de ações, com `aud_hash_anterior`/`aud_hash_atual` encadeados |
 | `estudante_inscrito` | lista oficial de números de estudante |
@@ -304,7 +304,7 @@ Nas rotas protegidas envia-se `Authorization: Bearer <jwt>`.
 | `POST` | `/auth/password` | Muda a palavra-passe: `{"atual": "...", "nova": "..."}` |
 | `GET` | `/eleicoes?estado=` | Eleições visíveis: o eleitor só vê as publicadas em que está habilitado |
 | `GET` | `/eleicoes/{id}` | Eleição com candidatos e rondas |
-| `POST` | `/eleicoes/{id}/rondas/{numero}/votos` | `{"candidato_id": 3}` ou `{"branco": true}` → data do voto · `409` se já votou |
+| `POST` | `/eleicoes/{id}/rondas/{numero}/votos` | `{"candidato_id": 3}` ou `{"branco": true}` → recibo · `409` se já votou |
 | `GET` | `/eleicoes/{id}/participacao` | Diz se já votou na volta atual |
 | `GET` | `/eleicoes/{id}/resultados` | Votos por candidato, brancos, inválidos, participação e quórum · `409` para o eleitor antes de a volta encerrar |
 
@@ -360,8 +360,8 @@ regras de estado e a auditoria se aplicam (as rotas soltas `/candidatos`, `/rond
   se um email existe; 5 falhas seguidas bloqueiam o email durante 15 minutos.
 - O token é validado em cada pedido; um utilizador inativo perde o acesso (`401`).
 - **Anonimato:** `participacao` (quem) e `voto` (em quem) não têm ligação; o voto não tem data
-  e o id é um UUID aleatório; a auditoria nunca regista votos; o eleitor não recebe nenhum código
-  que identifique o voto. Ao apurar, os votos são regravados por ordem
+  e o id é um UUID aleatório; a auditoria nunca regista votos; o recibo só existe no dispositivo
+  do eleitor (o servidor guarda o hash). Ao apurar, os votos são regravados por ordem
   aleatória, para a ordem de chegada não ficar na tabela (ver Próximos passos).
 - **Administradores:** entram só com e-mail e palavra-passe (não há dois fatores); o limite
   de tentativas de login protege contra palavras-passe adivinhadas.
