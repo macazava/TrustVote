@@ -59,10 +59,6 @@
         ${campo("Data do voto", dateTime(r.data))}
         ${campo("Escolha", "Não incluída")}
       </dl>
-      <div class="receipt-doc-code">
-        <div><small>CÓDIGO DO RECIBO</small><b>${escapeHtml(r.recibo)}</b></div>
-        <button class="icon-button" type="button" data-copy="${escapeHtml(r.recibo)}" aria-label="Copiar código" title="Copiar código">${TV.icon("copy")}</button>
-      </div>
       <footer class="receipt-doc-actions">
         <button class="button button-outline" type="button" data-download="${i}">${TV.icon("download")} Descarregar recibo (PDF)</button>
       </footer>
