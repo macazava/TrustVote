@@ -84,8 +84,8 @@
               </svg></span><b>Voto secreto</b><small>A conta do estudante nunca fica ligada à escolha.</small></li>
           <li><span><svg class="icon" aria-hidden="true">
                 <use href="#i-circle-check"></use>
-              </svg></span><b>Selado</b><small>Cada voto é protegido contra alterações; um voto alterado
-              deixa de contar.</small>
+              </svg></span><b>Verificável</b><small>Cada eleitor recebe um recibo para confirmar que o voto
+              contou.</small>
           </li>
           <li><span><svg class="icon" aria-hidden="true">
                 <use href="#i-vote"></use>
@@ -150,6 +150,7 @@
               <label><input type="radio" name="assunto" value="Dúvida sobre como votar" checked> Como votar</label>
               <label><input type="radio" name="assunto" value="Não encontro a minha eleição"> Não vejo a minha
                 eleição</label>
+              <label><input type="radio" name="assunto" value="Problema com o recibo"> Recibo</label>
               <label><input type="radio" name="assunto" value="Acesso à conta"> Acesso à conta</label>
               <label><input type="radio" name="assunto" value="Outro assunto"> Outro</label>
             </fieldset>
@@ -201,7 +202,7 @@
             <use href="#i-search"></use>
           </svg>
           <span class="sr-only">Pesquisar nas perguntas frequentes</span>
-          <input type="search" placeholder="Pesquisar, por exemplo: voto, conta, prazo…" data-faq-search
+          <input type="search" placeholder="Pesquisar, por exemplo: recibo, conta, prazo…" data-faq-search
             autocomplete="off">
         </label>
         <p class="faq-empty" data-faq-empty hidden>Nenhuma pergunta corresponde à pesquisa.</p>
@@ -220,13 +221,13 @@
           </details>
           <details>
             <summary>Como sei que o meu voto foi registado?</summary>
-            <p>No fim aparece a mensagem "O seu voto foi registado". Na Área do Eleitor, a eleição passa a mostrar
-              "Voto registado".</p>
+            <p>No fim recebe um código de recibo. Na Área do Eleitor, em Recibos, pode consultar e descarregar esse
+              recibo.</p>
           </details>
           <details>
-            <summary>A plataforma sabe em quem votei?</summary>
-            <p>Não. Quem votou e em quem se votou ficam guardados separados, sem ligação entre si. Assim ninguém
-              consegue provar em quem votou, nem obrigá-lo a mostrar o voto.</p>
+            <summary>O recibo mostra em quem votei?</summary>
+            <p>Não. O recibo só confirma que o voto foi registado. Assim ninguém o pode usar para provar em quem
+              votou, nem para o obrigar a mostrar o voto.</p>
           </details>
           <details>
             <summary>Posso mudar o voto depois de votar?</summary>
@@ -235,7 +236,7 @@
           </details>
           <details>
             <summary>E se a ligação falhar ou a sessão terminar a meio?</summary>
-            <p>Se não chegou a ver a confirmação do voto, o voto não foi registado: entre de novo e vote. Se o voto já
+            <p>Se não chegou a ver o código do recibo, o voto não foi registado: entre de novo e vote. Se o voto já
               tinha
               sido registado, a plataforma avisa que já votou. O mesmo voto nunca conta duas vezes.</p>
           </details>

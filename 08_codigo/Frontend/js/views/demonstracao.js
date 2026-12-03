@@ -79,13 +79,14 @@
     </div>`;
 
   // Passo 3
-  const selado = () => `
+  const selado = (codigo) => `
     <div class="ballot-done">
       ${passos(3)}
       <span class="seal-icon seal-stamp">${TV.icon("check")}</span>
       <p class="eyebrow">VOTO DEPOSITADO E SELADO</p>
       <h3 tabindex="-1">Assim termina um voto no TrustVote.</h3>
-      <p class="muted">No voto real, o voto fica registado e selado na urna, separado da sua identidade: ninguém fica a saber em quem votou.</p>
+      <p class="muted">No voto real recebe um recibo como este: a prova de que o voto foi registado, sem revelar a escolha.</p>
+      <div class="receipt-code"><small>RECIBO DE DEMONSTRAÇÃO (NÃO É VÁLIDO)</small><b>${escapeHtml(codigo)}</b></div>
       <div class="demo-actions">
         <button class="button button-outline" type="button" data-demo-restart>Experimentar outra vez</button>
         <a class="button button-primary" href="login.html?area=eleitor" data-voter-link>Entrar para votar ${TV.icon("arrow-right")}</a>

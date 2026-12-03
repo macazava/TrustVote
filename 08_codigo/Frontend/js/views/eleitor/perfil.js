@@ -98,7 +98,8 @@
             </li>`
           )
           .join("")}</ol>`
-        : '<p class="muted">Ainda não tem eleições em que possa votar.</p>'}`
+        : '<p class="muted">Ainda não tem eleições em que possa votar.</p>'}
+      <p class="settings-foot">Os comprovativos de cada voto estão em <button class="link-button" type="button" data-go="receipts">Recibos</button>.</p>`
     );
 
   // ===== Segurança: palavra-passe e autenticação de dois fatores (os formulários abrem na própria linha) =====

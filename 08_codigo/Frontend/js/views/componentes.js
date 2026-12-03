@@ -37,7 +37,7 @@
         <span class="skeleton skeleton-card skeleton-card-short"></span>
       </div>`,
 
-    // Copia um texto (ex.: chave do 2FA) e confirma com um aviso
+    // Copia um texto (ex.: código do recibo) e confirma com um aviso
     async copy(text, done = "Código copiado.") {
       try {
         await navigator.clipboard.writeText(text);

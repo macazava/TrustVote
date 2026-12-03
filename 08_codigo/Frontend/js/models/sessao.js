@@ -1,4 +1,4 @@
-/* Model · sessão do utilizador (token, quem está ligado, proteção das áreas) */
+/* Model · sessão do utilizador (token, quem está ligado, proteção das áreas) e recibos guardados no dispositivo */
 (function () {
   "use strict";
 
@@ -111,5 +111,25 @@
     },
   };
 
+  // ===== Recibos guardados no dispositivo (cópia de segurança) =====
+  const receiptsKey = () => `trustvote:recibos:${(currentUser && currentUser.id) || "anon"}`;
+  const localReceipts = {
+    all() {
+      try {
+        return JSON.parse(localStorage.getItem(receiptsKey()) || "[]");
+      } catch {
+        return [];
+      }
+    },
+    save(recibo) {
+      const list = localReceipts.all().filter((r) => r.recibo !== recibo.recibo);
+      list.unshift(recibo);
+      try {
+        localStorage.setItem(receiptsKey(), JSON.stringify(list));
+      } catch { }
+    },
+  };
+
   TV.session = session;
+  TV.localReceipts = localReceipts;
 })();

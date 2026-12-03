@@ -115,6 +115,38 @@
     box-shadow: 0 0 0 12px var(--color-brand-soft);
 }
 
+.receipt-code {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 22px 0;
+    padding: 20px;
+    border: 1px dashed var(--color-brand);
+    background: var(--color-brand-soft);
+}
+
+.ballot-done .receipt-code {
+    align-items: center;
+}
+
+.receipt-code small {
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+    letter-spacing: 0.06em;
+}
+
+.receipt-code b {
+    color: var(--color-brand);
+    font-size: var(--text-xl);
+    letter-spacing: 0.12em;
+}
+
+.receipt-code code {
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+    word-break: break-all;
+}
+
 /* ===== Indicador de passos do boletim (reaproveita .steps-track dos cartões de eleição) ===== */
 .ballot-steps {
     margin-bottom: var(--space-6);
@@ -247,4 +279,14 @@
         opacity: 0;
         transform: scale(1.5);
     }
+}
+
+/* Voto depositado: descarregar o recibo em PDF e copiar o código, lado a lado */
+.ballot-done-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-3) var(--space-5);
+    margin-bottom: var(--space-2);
 }

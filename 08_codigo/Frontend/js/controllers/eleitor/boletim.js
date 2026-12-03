@@ -3,7 +3,7 @@
   "use strict";
 
   const TV = window.TrustVote;
-  const { api, ui } = TV;
+  const { api, ui, localReceipts } = TV;
   const { panel } = TV.panels;
   const voter = TV.voter;
 
@@ -71,27 +71,34 @@
     el.querySelector("[data-deposit]").addEventListener("click", async (event) => {
       try {
         const res = await ui.busy(event.currentTarget, "A depositar…", () => api.votacao.votar(e.id, e.ronda.numero, candidato ? candidato.id : null));
+        const recibo = { eleicao_id: e.id, eleicao_titulo: e.titulo, ronda: e.ronda.numero, recibo: res.recibo, hash: res.hash, data: res.data };
+        localReceipts.save(recibo);
         e.votou = true;
         e.participacao = { votou: true, ronda: e.ronda.numero, data: res.data };
-        done(true);
+        done(recibo);
         voter.renderOverview();
       } catch (error) {
         // 409: este eleitor já tinha votado (ex.: pedido repetido) — o voto não conta duas vezes
         if (error.status === 409) {
           e.votou = true;
           voter.renderOverview();
-          return done(false);
+          return done(null);
         }
         ui.message(el.querySelector("[data-vote-message]"), error.message);
       }
     });
   }
 
-  // Passo 3: voto depositado (agora = false quando o eleitor já tinha votado antes)
-  function done(agora) {
+  // Passo 3: voto depositado (recibo = null quando já tinha votado)
+  function done(recibo) {
     rascunho.apagar();
-    panel("elections").innerHTML = TV.voterView.donePage(agora);
+    panel("elections").innerHTML = TV.voterView.donePage(recibo);
     panel("elections").querySelector("h1").focus({ preventScroll: true });
+    // Descarregar o recibo em PDF logo a seguir a votar
+    panel("elections")
+      .querySelector("[data-download-receipt]")
+      ?.addEventListener("click", () => TV.download.ficheiro(`recibo-${recibo.recibo}.pdf`, TV.reciboPdf(recibo), "application/pdf"));
+    voter.loadReceipts();
     voter.renderProfile();
   }
 })();

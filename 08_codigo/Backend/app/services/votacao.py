@@ -1,9 +1,11 @@
-"""Regras de negócio da votação e dos resultados.
+"""Regras de negócio da votação, dos recibos e dos resultados.
 
-O anonimato assenta em duas regras: a participação (quem) e o voto (em quem)
-ficam em tabelas sem ligação entre si; e o voto não guarda utilizador nem data.
+O anonimato assenta em três regras: a participação (quem) e o voto (em quem)
+ficam em tabelas sem ligação entre si; o servidor guarda só o hash do recibo; e
+não existe nenhuma tabela que associe recibos a utilizadores.
 """
 
+import hashlib
 import secrets
 import uuid
 from datetime import datetime, timedelta, timezone
@@ -50,6 +52,10 @@ from app.services.apuramento import percentagem as _percentagem
 HORAS_DA_SERIE = 10
 
 
+def _hash_recibo(recibo: str) -> str:
+    return hashlib.sha256(recibo.encode()).hexdigest()
+
+
 def _ronda_atual(rondas: list[Ronda]) -> Ronda | None:
     ordenadas = sorted(rondas, key=lambda ronda: ronda.numero)
     abertas = [ronda for ronda in ordenadas if ronda.estado == "aberta"]
@@ -65,7 +71,7 @@ def votar(
     candidato_id: int | None,
     utilizador: Utilizador,
 ) -> VotoResposta:
-    """Regista o voto e devolve a data em que foi depositado.
+    """Regista o voto e devolve o recibo, que não fica guardado no servidor.
 
     `candidato_id` a None é um voto em branco.
     """
@@ -97,8 +103,8 @@ def votar(
         ):
             raise DadosInvalidosError("Esse candidato não concorre nesta volta.")
 
-    # Valor aleatório que entra no selo HMAC (coluna vot_hash): não é devolvido a ninguém.
-    hash_voto = secrets.token_hex(32)
+    recibo = f"TV-{secrets.token_hex(12).upper()}"
+    hash_voto = _hash_recibo(recibo)
     voto_id = uuid.uuid4()
     try:
         repositorio.registar_voto(
@@ -112,7 +118,7 @@ def votar(
         )
     except repositorio.VotoRepetidoError as erro:
         raise RegistoDuplicadoError("Já votou nesta volta.") from erro
-    return VotoResposta(data=agora)
+    return VotoResposta(recibo=recibo, hash=hash_voto, data=agora)
 
 
 def obter_participacao(

@@ -35,7 +35,8 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function selado() {
-    mostrar(view.selado());
+    const hex = [...crypto.getRandomValues(new Uint8Array(6))].map((b) => b.toString(16).padStart(2, "0")).join("").toUpperCase();
+    mostrar(view.selado(`DEMO-${hex}`));
     box.querySelector("[data-demo-restart]").addEventListener("click", () => escolher());
   }
 
