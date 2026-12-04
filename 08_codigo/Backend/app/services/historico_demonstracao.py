@@ -11,7 +11,7 @@ from app.schemas.historico_demonstracao import (
     ListaHistoricoDemonstracao,
 )
 
-ANOS_HISTORICO = frozenset({2021, 2022, 2023, 2024})
+ANOS_HISTORICO = frozenset({2021, 2022, 2023, 2024, 2025})
 
 
 def obter_historico(sessao: Session) -> list[EleicaoHistoricoDemonstracao]:
