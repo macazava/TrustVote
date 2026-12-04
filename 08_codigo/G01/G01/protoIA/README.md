@@ -1,84 +1,63 @@
-# Protótipo IA — previsão de votos
+# Protótipo IA — regressão linear do TrustVote
 
-Este protótipo organiza resultados eleitorais agregados e usa uma regressão
-linear simples para estimar a percentagem de votos por lista.
+Este diretório contém uma versão de linha de comandos, independente da API, que
+reproduz a lógica de previsão do Backend. Serve para estudar e defender o modelo
+sem executar a aplicação web.
 
-## Estado dos dados
+## Dados
 
-`dados.csv` contém apenas linhas **sintéticas**, criadas para testar o formato,
-os cálculos e a interface. Não são resultados reais e não devem ser usados para
-afirmar que o modelo prevê eleições. Esta demonstração não aceita dados reais.
+`dados.csv` contém os mesmos resultados sintéticos de 2021–2028 usados pela
+tabela `ia_demo_resultado` do Backend. As listas são Lista A, Lista B e Lista C.
+O CSV é uma cópia para permitir executar o protótipo sem ligação à base de
+dados; se os valores no Backend mudarem, esta cópia deve ser atualizada também.
 
-## Formato do CSV
+Todos os valores são fictícios e destinam-se apenas a testes. Os anos 2026–2028
+também são parte do conjunto sintético; não representam resultados reais nem
+previsões de eleições reais.
 
-Cada linha representa uma lista numa eleição. As colunas são:
+## Executar no Windows
 
-| Coluna | Significado |
-|---|---|
-| `eleicao_id` | Identificador da eleição |
-| `ano` | Ano da eleição |
-| `lista` | Nome ou identificador da lista |
-| `votos_lista` | Votos obtidos pela lista |
-| `votos_validos` | Total de votos válidos nessa eleição |
-| `participacao_pct` | Participação eleitoral, em percentagem |
-| `origem` | Sempre `sintetico` nesta demonstração |
-| `fonte` | Nota de que os dados são fictícios |
-
-Mais tarde, a previsão deverá usar apenas informação que estaria disponível
-antes da eleição prevista. A percentagem de votos da eleição será o alvo a
-prever:
-
-`percentagem_votos = votos_lista / votos_validos * 100`
-
-## Executar
-
-Instala a dependência a partir da pasta `protoIA`:
+A partir da raiz `08_codigo`:
 
 ```powershell
-cd "C:\...\05_Artefactos\G01\protoIA"
+Set-Location .\G01\G01\protoIA
 python -m pip install -r requirements.txt
 python dados.py
 python modelo.py
+python -m unittest -v test_modelo.py
 ```
 
-`dados.py` verifica o CSV e apresenta as percentagens observadas. `modelo.py`
-cria exemplos de treino a partir de eleições consecutivas, testa o modelo na
-eleição mais recente e depois treina com todos os dados para estimar a próxima.
-O protótipo aceita apenas dados sintéticos. Pode indicar a origem explicitamente,
-por exemplo `python modelo.py --origem sintetico`.
+O protótipo usa NumPy, tal como o Backend, e não usa scikit-learn. O Backend
+continua a ler os dados da base de dados; este protótipo lê o CSV local.
 
-## Como funciona a previsão
+## Como funciona
 
-O modelo é uma **regressão linear**. Para cada lista usa:
+1. Cada linha do CSV representa uma lista numa eleição. A percentagem é
+   calculada como `votos_lista / votos_validos * 100`.
+2. O treino cria exemplos com pares de eleições consecutivas. Para cada lista,
+   usa seis características: percentagem anterior, indicador de lista nova,
+   participação anterior, número de listas atual e anterior e intervalo em
+   anos. O alvo é a percentagem de votos da lista na eleição seguinte.
+3. A regressão linear ajusta os coeficientes por mínimos quadrados com
+   intercepto, usando `numpy.linalg.lstsq`.
+4. A validação é cronológica: treina apenas com eleições anteriores e testa na
+   eleição seguinte. Com os oito anos disponíveis, são testados 2023–2028.
+5. Depois da validação, o modelo é treinado novamente com todos os dados para
+   estimar a eleição seguinte, assumindo que concorrem as mesmas listas.
+   As percentagens são normalizadas para somarem 100%.
+6. Participação e votos válidos são estimados por regressões lineares separadas
+   em função da ordem temporal das eleições.
 
-- a percentagem que obteve na eleição anterior (ou uma divisão igual entre
-  listas anteriores, se a lista não existia);
-- um indicador de lista nova;
-- a participação da eleição anterior;
-- o número de listas na eleição a prever.
+O erro é apresentado em pontos percentuais (p.p.). A margem aproximada a 95%
+resume a dispersão dos erros da validação; não é uma garantia estatística de
+que o intervalo contenha o resultado de uma eleição real.
 
-O alvo de treino é a percentagem de votos válidos obtida na eleição seguinte.
-Para evitar testar em dados que o modelo já viu, a eleição mais recente fica
-fora do treino durante a avaliação cronológica. O erro apresentado é o erro
-absoluto médio em pontos percentuais.
+## Relação com o Backend
 
-Depois da avaliação, o modelo é treinado novamente com todos os registos e
-estima a próxima eleição, assumindo que concorrem as mesmas listas da eleição
-mais recente. As percentagens previstas são ajustadas para somarem 100%.
+`modelo.py` espelha o algoritmo de
+`Backend/app/services/previsao.py`: mesmas seis características, regressão por
+mínimos quadrados, validação cronológica, normalização das percentagens e
+estimativas separadas para participação e votos válidos. O teste
+`test_modelo.py` verifica os anos e as métricas esperadas para este conjunto.
 
-## Limitações da demonstração
-
-- Os exemplos atuais são **sintéticos**; a métrica calculada não demonstra
-  capacidade de prever eleições reais.
-- São necessárias pelo menos oito eleições sintéticas para produzir uma estimativa.
-- A estimativa é de percentagem de votos válidos, não de número absoluto de
-  votos; para converter em votos seria necessário estimar também a participação.
-- A previsão assume que as listas da eleição mais recente voltam a concorrer.
-- O modelo não está ligado ao backend ou à base de dados do TrustVote.
-
-## Próximas etapas
-
-1. Aumentar o conjunto fictício para vários ciclos eleitorais.
-2. Guardar métricas MAE, RMSE e intervalos por execução.
-3. Reavaliar o modelo apenas com novos dados sintéticos.
-4. Manter a demonstração claramente separada da urna e dos resultados reais.
+O protótipo não é importado pelo Backend nem altera o funcionamento do site.

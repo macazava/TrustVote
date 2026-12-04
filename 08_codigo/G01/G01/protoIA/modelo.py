@@ -1,24 +1,69 @@
-"""Treina e executa uma previsão demonstrativa da percentagem de votos."""
+"""Reproduz fora da API o modelo sintético de previsão do Backend."""
 
 import argparse
 from collections import defaultdict
-from math import isfinite
+from dataclasses import dataclass
+from math import isfinite, sqrt
 
-from sklearn.linear_model import LinearRegression
-from sklearn.metrics import mean_absolute_error
+import numpy as np
 
 from dados import ResultadoEleitoral, carregar_resultados
 
+MINIMO_ELEICOES = 8
 
-# Cada linha do CSV representa uma lista numa eleição.
-# Aqui agrupamos essas linhas para podermos comparar eleições completas.
+
+@dataclass(frozen=True)
+class ValidacaoCronologica:
+    ano_treino_ate: int
+    ano_testado: int
+    mae: float
+    rmse: float
+
+
+@dataclass(frozen=True)
+class ResultadoPrevisao:
+    previsoes: list[tuple[str, float]]
+    participacao_pct: float
+    votos_validos: int
+    folds: list[ValidacaoCronologica]
+    mae: float
+    rmse: float
+    intervalo_95_pp: float
+
+
+class RegressaoLinear:
+    """Mínimos quadrados com intercepto, usando apenas NumPy."""
+
+    def __init__(self) -> None:
+        self.coeficientes: np.ndarray | None = None
+
+    @staticmethod
+    def _com_intercepto(caracteristicas: list[list[float]]) -> np.ndarray:
+        matriz = np.asarray(caracteristicas, dtype=float)
+        return np.column_stack([np.ones(len(matriz)), matriz])
+
+    def fit(
+        self, caracteristicas: list[list[float]], alvos: list[float]
+    ) -> "RegressaoLinear":
+        self.coeficientes, *_ = np.linalg.lstsq(
+            self._com_intercepto(caracteristicas),
+            np.asarray(alvos, dtype=float),
+            rcond=None,
+        )
+        return self
+
+    def predict(self, caracteristicas: list[list[float]]) -> np.ndarray:
+        if self.coeficientes is None:
+            raise RuntimeError("O modelo tem de ser treinado antes de prever.")
+        return self._com_intercepto(caracteristicas) @ self.coeficientes
+
+
 def agrupar_por_eleicao(
     resultados: list[ResultadoEleitoral],
 ) -> list[tuple[str, list[ResultadoEleitoral]]]:
-    grupos = defaultdict(list)
+    grupos: dict[str, list[ResultadoEleitoral]] = defaultdict(list)
     for resultado in resultados:
         grupos[resultado.eleicao_id].append(resultado)
-
     return sorted(
         grupos.items(),
         key=lambda item: (item[1][0].ano, item[0]),
@@ -26,155 +71,236 @@ def agrupar_por_eleicao(
 
 
 def criar_amostras(
-    resultados: list[ResultadoEleitoral],
+    eleicoes: list[tuple[str, list[ResultadoEleitoral]]],
 ) -> tuple[list[list[float]], list[float], list[int]]:
-    """Cria exemplos usando só a eleição anterior como entrada."""
-    eleicoes = agrupar_por_eleicao(resultados)
-    if len(eleicoes) < 8:
-        raise ValueError(
-            "São necessárias pelo menos oito eleições sintéticas para treinar "
-            "e testar uma previsão cronológica."
-        )
+    """Cria transições eleição anterior -> eleição seguinte."""
+    caracteristicas: list[list[float]] = []
+    alvos: list[float] = []
+    indices_eleicao: list[int] = []
 
-    caracteristicas = []
-    alvos = []
-    anos_alvo = []
-
-    # Para aprender, comparamos cada eleição com a eleição que aconteceu antes.
-    # As características vêm da eleição anterior; o resultado a aprender vem da seguinte.
-    for (_, anterior), (_, atual) in zip(eleicoes, eleicoes[1:]):
+    for indice_atual, ((_, anterior), (_, atual)) in enumerate(
+        zip(eleicoes, eleicoes[1:]), start=1
+    ):
         listas_anteriores = {resultado.lista: resultado for resultado in anterior}
-        # Se uma lista não existia na eleição anterior, usamos uma divisão igual
-        # como estimativa inicial. Isto é apenas uma regra simples para o protótipo.
-        percentagem_base = 100 / len(anterior)
-        participacao_anterior = anterior[0].participacao_pct
-        numero_listas_atual = len(atual)
+        percentagem_base = 100.0 / len(anterior)
 
         for resultado in atual:
             resultado_anterior = listas_anteriores.get(resultado.lista)
             lista_nova = resultado_anterior is None
             percentagem_anterior = (
                 resultado_anterior.percentagem_votos
-                if resultado_anterior
+                if resultado_anterior is not None
                 else percentagem_base
             )
             caracteristicas.append(
                 [
                     percentagem_anterior,
                     float(lista_nova),
-                    participacao_anterior,
-                    float(numero_listas_atual),
+                    anterior[0].participacao_pct,
+                    float(len(atual)),
+                    float(len(anterior)),
+                    float(resultado.ano - anterior[0].ano),
                 ]
             )
             alvos.append(resultado.percentagem_votos)
-            anos_alvo.append(resultado.ano)
+            indices_eleicao.append(indice_atual)
 
-    return caracteristicas, alvos, anos_alvo
+    return caracteristicas, alvos, indices_eleicao
+
+
+def normalizar_percentagens(valores: list[float]) -> list[float]:
+    positivos = [max(0.0, valor) for valor in valores]
+    soma = sum(positivos)
+    if not isfinite(soma) or soma <= 0:
+        return []
+    return [valor / soma * 100.0 for valor in positivos]
+
+
+def validar_cronologicamente(
+    eleicoes: list[tuple[str, list[ResultadoEleitoral]]],
+) -> tuple[list[ValidacaoCronologica], float, float, float]:
+    erros: list[float] = []
+    folds: list[ValidacaoCronologica] = []
+
+    for corte in range(2, len(eleicoes)):
+        caracteristicas, alvos, indices = criar_amostras(eleicoes[: corte + 1])
+        ultimo_indice = max(indices)
+        treino = [i for i, indice in enumerate(indices) if indice < ultimo_indice]
+        teste = [i for i, indice in enumerate(indices) if indice == ultimo_indice]
+        if not treino or not teste:
+            continue
+
+        modelo = RegressaoLinear().fit(
+            [caracteristicas[i] for i in treino],
+            [alvos[i] for i in treino],
+        )
+        previstos = normalizar_percentagens(
+            [
+                float(valor)
+                for valor in modelo.predict(
+                    [caracteristicas[i] for i in teste]
+                )
+            ]
+        )
+        if not previstos:
+            continue
+
+        reais = [alvos[i] for i in teste]
+        erros_deste_teste = [
+            real - previsto for real, previsto in zip(reais, previstos)
+        ]
+        erros.extend(erros_deste_teste)
+        folds.append(
+            ValidacaoCronologica(
+                ano_treino_ate=eleicoes[corte - 1][1][0].ano,
+                ano_testado=eleicoes[corte][1][0].ano,
+                mae=round(
+                    sum(abs(erro) for erro in erros_deste_teste)
+                    / len(erros_deste_teste),
+                    2,
+                ),
+                rmse=round(
+                    sqrt(
+                        sum(erro * erro for erro in erros_deste_teste)
+                        / len(erros_deste_teste)
+                    ),
+                    2,
+                ),
+            )
+        )
+
+    if not erros:
+        return [], 0.0, 0.0, 0.0
+
+    mae = sum(abs(erro) for erro in erros) / len(erros)
+    rmse = sqrt(sum(erro * erro for erro in erros) / len(erros))
+    media = sum(erros) / len(erros)
+    variancia = sum((erro - media) ** 2 for erro in erros) / len(erros)
+    intervalo_95 = 1.96 * sqrt(variancia)
+    return folds, round(mae, 2), round(rmse, 2), round(intervalo_95, 2)
+
+
+def prever_proxima_eleicao(
+    modelo: RegressaoLinear,
+    ultima: list[ResultadoEleitoral],
+) -> list[tuple[str, float]]:
+    entradas = [
+        [
+            resultado.percentagem_votos,
+            0.0,
+            resultado.participacao_pct,
+            float(len(ultima)),
+            float(len(ultima)),
+            1.0,
+        ]
+        for resultado in ultima
+    ]
+    previsoes = normalizar_percentagens(
+        [float(valor) for valor in modelo.predict(entradas)]
+    )
+    return sorted(
+        [
+            (resultado.lista, round(percentagem, 2))
+            for resultado, percentagem in zip(ultima, previsoes)
+        ],
+        key=lambda previsao: previsao[1],
+        reverse=True,
+    )
+
+
+def prever_participacao_e_votos(
+    eleicoes: list[tuple[str, list[ResultadoEleitoral]]],
+) -> tuple[float, int]:
+    caracteristicas = [[float(indice)] for indice in range(len(eleicoes))]
+    proxima = [[float(len(eleicoes))]]
+    participacoes = [eleicao[1][0].participacao_pct for eleicao in eleicoes]
+    votos_validos = [float(eleicao[1][0].votos_validos) for eleicao in eleicoes]
+
+    modelo_participacao = RegressaoLinear().fit(caracteristicas, participacoes)
+    participacao = max(
+        0.0,
+        min(100.0, float(modelo_participacao.predict(proxima)[0])),
+    )
+    modelo_votos = RegressaoLinear().fit(caracteristicas, votos_validos)
+    votos = max(0, round(float(modelo_votos.predict(proxima)[0])))
+    return round(participacao, 2), votos
+
+
+def calcular_previsao(resultados: list[ResultadoEleitoral]) -> ResultadoPrevisao:
+    eleicoes = agrupar_por_eleicao(resultados)
+    if len(eleicoes) < MINIMO_ELEICOES:
+        raise ValueError(
+            f"São necessárias pelo menos {MINIMO_ELEICOES} eleições sintéticas; "
+            f"foram encontradas {len(eleicoes)}."
+        )
+
+    folds, mae, rmse, intervalo_95 = validar_cronologicamente(eleicoes)
+    caracteristicas, alvos, _ = criar_amostras(eleicoes)
+    modelo = RegressaoLinear().fit(caracteristicas, alvos)
+    previsoes = prever_proxima_eleicao(modelo, eleicoes[-1][1])
+    participacao, votos_validos = prever_participacao_e_votos(eleicoes)
+
+    return ResultadoPrevisao(
+        previsoes=previsoes,
+        participacao_pct=participacao,
+        votos_validos=votos_validos,
+        folds=folds,
+        mae=mae,
+        rmse=rmse,
+        intervalo_95_pp=intervalo_95,
+    )
 
 
 def selecionar_origem(
     resultados: list[ResultadoEleitoral], origem: str | None
 ) -> tuple[str, list[ResultadoEleitoral]]:
-    # Esta demonstração usa exclusivamente dados sintéticos.
     origens_disponiveis = {resultado.origem for resultado in resultados}
     if origens_disponiveis != {"sintetico"}:
         raise ValueError("O protótipo só aceita dados sintéticos.")
-    origem = "sintetico"
-
-    selecionados = [
-        resultado for resultado in resultados if resultado.origem == origem
-    ]
-    if not selecionados:
-        raise ValueError(f"O CSV não contém linhas com origem '{origem}'.")
-    return origem, selecionados
-
-
-def prever_proxima_eleicao(
-    modelo: LinearRegression, resultados: list[ResultadoEleitoral]
-) -> list[tuple[str, float]]:
-    eleicoes = agrupar_por_eleicao(resultados)
-    _, ultima_eleicao = eleicoes[-1]
-    percentagens_anteriores = [
-        [
-            resultado.percentagem_votos,
-            0.0,
-            resultado.participacao_pct,
-            float(len(ultima_eleicao)),
-        ]
-        for resultado in ultima_eleicao
-    ]
-
-    previsoes_brutas = [float(valor) for valor in modelo.predict(percentagens_anteriores)]
-    # As previsões das listas podem não somar 100%, por isso ajustamo-las
-    # para formar uma distribuição percentual.
-    previsoes_positivas = [max(0.0, valor) for valor in previsoes_brutas]
-    soma = sum(previsoes_positivas)
-    if not isfinite(soma) or soma <= 0:
-        raise ValueError(
-            "O modelo não produziu percentagens positivas para normalizar."
-        )
-
-    return [
-        (resultado.lista, valor / soma * 100)
-        for resultado, valor in zip(ultima_eleicao, previsoes_positivas)
-    ]
+    if origem not in (None, "sintetico"):
+        raise ValueError("A origem permitida para este protótipo é 'sintetico'.")
+    return "sintetico", resultados
 
 
 def executar(origem_pedida: str | None) -> None:
     resultados_csv = carregar_resultados()
     origem, resultados = selecionar_origem(resultados_csv, origem_pedida)
-    caracteristicas, alvos, anos = criar_amostras(resultados)
+    previsao = calcular_previsao(resultados)
+    periodo = f"{min(r.ano for r in resultados)}-{max(r.ano for r in resultados)}"
 
-    # Usamos a eleição mais recente como teste, como se ainda não conhecêssemos
-    # os resultados dela.
-    ano_teste = max(anos)
-    indices_treino = [i for i, ano in enumerate(anos) if ano < ano_teste]
-    indices_teste = [i for i, ano in enumerate(anos) if ano == ano_teste]
-    if not indices_treino or not indices_teste:
-        raise ValueError(
-            "Não foi possível separar eleições antigas para treino "
-            "e a mais recente para teste."
-        )
-
-    modelo_teste = LinearRegression()
-    modelo_teste.fit(
-        [caracteristicas[i] for i in indices_treino],
-        [alvos[i] for i in indices_treino],
-    )
-    valores_teste = [alvos[i] for i in indices_teste]
-    previsoes_teste = modelo_teste.predict(
-        [caracteristicas[i] for i in indices_teste]
-    )
-    # O erro médio indica, em média, quantos pontos percentuais o modelo falhou
-    # ao prever os resultados do teste.
-    erro_medio = mean_absolute_error(valores_teste, previsoes_teste)
-    ano_treino_maximo = max(anos[i] for i in indices_treino)
-
-    # Depois do teste, treinamos com todos os dados para produzir a estimativa final.
-    modelo_final = LinearRegression()
-    modelo_final.fit(caracteristicas, alvos)
-    previsoes = prever_proxima_eleicao(modelo_final, resultados)
-
-    if origem == "sintetico":
-        print("AVISO: demonstração com dados sintéticos; não representa resultados reais.")
     print(
-        f"Validação cronológica: treino até {ano_treino_maximo}, "
-        f"teste em {ano_teste}; erro absoluto médio: {erro_medio:.2f} "
-        "pontos percentuais."
+        f"AVISO: demonstração com dados {origem}s; "
+        "não representa resultados reais."
     )
-    print("Estimativa demonstrativa para a próxima eleição (mesmas listas):")
-    for lista, percentagem in previsoes:
+    print(f"Dados: {periodo} · {len(agrupar_por_eleicao(resultados))} eleições")
+    print("Validação cronológica:")
+    for fold in previsao.folds:
+        print(
+            f"  Treino até {fold.ano_treino_ate}, teste em {fold.ano_testado}: "
+            f"MAE {fold.mae:.2f} p.p. · RMSE {fold.rmse:.2f} p.p."
+        )
+    print(
+        f"Métricas agregadas: MAE {previsao.mae:.2f} p.p. · "
+        f"RMSE {previsao.rmse:.2f} p.p. · "
+        f"margem aproximada a 95% ±{previsao.intervalo_95_pp:.2f} p.p."
+    )
+    print(
+        f"Participação estimada: {previsao.participacao_pct:.2f}% · "
+        f"votos válidos estimados: {previsao.votos_validos}"
+    )
+    print("Estimativa demonstrativa para as mesmas listas:")
+    for lista, percentagem in previsao.previsoes:
         print(f"  {lista}: {percentagem:.2f}% dos votos válidos")
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Prevê percentagens de votos a partir de resultados anteriores."
+        description="Reproduz a previsão sintética de regressão linear do Backend."
     )
     parser.add_argument(
         "--origem",
         choices=("sintetico",),
-        help="O protótipo aceita apenas dados sintéticos.",
+        help="O protótipo aceita exclusivamente dados sintéticos.",
     )
     argumentos = parser.parse_args()
 
