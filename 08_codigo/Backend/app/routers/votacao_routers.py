@@ -24,9 +24,11 @@ from app.schemas.votacao import (
     VotoResposta,
 )
 from app.schemas.historico_demonstracao import EleicaoHistoricoDemonstracao
+from app.schemas.previsao import PrevisaoEleicaoResposta
 from app.security.dependencias import exigir_administrador, utilizador_atual
 from app.services import votacao as servico
 from app.services import historico_demonstracao as servico_historico_demonstracao
+from app.services import previsao as servico_previsao
 
 votacao_routers = APIRouter(tags=["votacao"])
 
@@ -106,6 +108,17 @@ def obter_historico_demonstracao(
 ):
     """Devolve anos fictícios isolados, sem os misturar no histórico real."""
     return servico_historico_demonstracao.obter_historico(sessao)
+
+
+@votacao_routers.get(
+    "/publico/ia-demonstracao",
+    response_model=PrevisaoEleicaoResposta,
+)
+def obter_demonstracao_ia_publica(
+    sessao: Session = Depends(obter_sessao_leitura),
+):
+    """Mostra a demonstração de IA usando apenas a tabela de resultados sintéticos."""
+    return servico_previsao.obter_previsao_demonstracao(sessao)
 
 
 @votacao_routers.get("/publico/configuracao", response_model=ConfiguracaoPublica)

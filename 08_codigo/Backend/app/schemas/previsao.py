@@ -2,7 +2,7 @@
 
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class ListaPrevista(BaseModel):
@@ -13,11 +13,40 @@ class ListaPrevista(BaseModel):
     intervalo_95_max: float | None = None
 
 
+class ListaHistoricoSintetico(BaseModel):
+    lista: str
+    votos: int
+    percentagem: float
+
+
+class EleicaoHistoricoSintetico(BaseModel):
+    ano: int
+    participacao_pct: float
+    votos_validos: int
+    listas: list[ListaHistoricoSintetico]
+
+
+class ListaValidacaoCronologica(BaseModel):
+    lista: str
+    percentagem_prevista: float
+    percentagem_observada: float
+    erro_pp: float
+
+
+class FoldValidacaoCronologica(BaseModel):
+    ano_treino_ate: int
+    ano_testado: int
+    erro_medio_abs: float
+    rmse: float
+    listas: list[ListaValidacaoCronologica]
+
+
 class ValidacaoModelo(BaseModel):
     folds_cronologicos: int
     mae: float
     rmse: float
     intervalo_95_pp: float
+    detalhes_cronologicos: list[FoldValidacaoCronologica] = Field(default_factory=list)
 
 
 class PrevisaoEleicaoResposta(BaseModel):
@@ -38,3 +67,4 @@ class PrevisaoEleicaoResposta(BaseModel):
     eleicao_base_id: int | None = None
     eleicao_base_titulo: str | None = None
     previsoes: list[ListaPrevista] = []
+    historico_sintetico: list[EleicaoHistoricoSintetico] = Field(default_factory=list)

@@ -11,6 +11,7 @@
     const el = panel("forecast");
     const previsao = await api.ia.previsaoProxima();
     el.innerHTML = TV.teamView.previsaoPage(previsao);
+    TV.forecastController.ligarLinhaTemporal(el, previsao);
     el.querySelector("[data-previsao-demonstracao]").addEventListener("click", async (event) => {
       const botao = event.currentTarget;
       try {

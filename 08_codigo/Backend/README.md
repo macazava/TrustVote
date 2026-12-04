@@ -55,6 +55,12 @@ secção separada de demonstração para 2021–2024, obtida por
 `GET /publico/historico-demonstracao`; esses registos não são contabilizados nas
 estatísticas do histórico real. Os resultados exemplificativos distribuem as
 vitórias pelas Listas A, B e C ao longo dos anos, sem deixar de ser dados fictícios.
+A área da equipa apresenta a evolução anual dessas listas, explica a margem
+exploratória e permite consultar cada teste cronológico com a estimativa e a
+referência fictícia usadas na comparação. A página pública
+`../Frontend/pages/demonstracao-ia.html` permite explorar os mesmos dados sem iniciar
+sessão e sem acesso a operações administrativas, através de
+`GET /publico/ia-demonstracao`.
 
 ---
 
@@ -305,6 +311,7 @@ o código antigo que tem em memória depois de editares um ficheiro.
 | `GET` | `/publico/resumo` | Eleição em destaque, participação e candidaturas (sem votos por candidato) — lido na réplica |
 | `GET` | `/publico/historico` | Eleições encerradas, com datas, participação e hora do apuramento — lido na réplica |
 | `GET` | `/publico/historico-demonstracao` | Registos sintéticos de 2021–2024, separados do histórico real |
+| `GET` | `/publico/ia-demonstracao` | Estimativa, série histórica e validação — só dados sintéticos, sem autenticação |
 | `GET` | `/publico/configuracao` | Regras reais da plataforma: duração da sessão, limite de tentativas de login e modo de apuramento |
 
 `POST /auth/register`:

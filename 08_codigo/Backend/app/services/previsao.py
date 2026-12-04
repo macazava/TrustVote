@@ -8,8 +8,7 @@ from collections import defaultdict
 from dataclasses import dataclass
 import hashlib
 import json
-from math import isfinite
-from math import sqrt
+from math import isfinite, sqrt
 
 import numpy as np
 from sqlalchemy.orm import Session
@@ -18,6 +17,10 @@ from app import cache
 from app.repositories import previsao_demo as repositorio_previsao_demo
 from app.models.previsao_demo import ResultadoDemonstracao
 from app.schemas.previsao import (
+    EleicaoHistoricoSintetico,
+    FoldValidacaoCronologica,
+    ListaHistoricoSintetico,
+    ListaValidacaoCronologica,
     ListaPrevista,
     PrevisaoEleicaoResposta,
     ValidacaoModelo,
@@ -25,13 +28,14 @@ from app.schemas.previsao import (
 
 MINIMO_ELEICOES = 8
 TTL_CACHE_SEGUNDOS = 300
-VERSAO_MODELO = "linear-synthetic-v3"
+VERSAO_MODELO = "linear-synthetic-v5"
 
 
 @dataclass(frozen=True)
 class _ResultadoLista:
     lista: str
     percentagem_votos: float
+    votos: int
 
 
 @dataclass(frozen=True)
@@ -68,6 +72,7 @@ def _extrair_eleicoes_demonstracao(sessao: Session) -> list[_EleicaoAgregada]:
                     _ResultadoLista(
                         lista=linha.lista,
                         percentagem_votos=linha.votos_lista / total_validos * 100.0,
+                        votos=int(linha.votos_lista),
                     )
                     for linha in sorted(resultados, key=lambda linha: linha.lista)
                 ],
@@ -162,22 +167,29 @@ def _prever_proxima(
         for item in ultima.listas
     ]
     brutas = [float(valor) for valor in modelo.predict(entradas)]
-    positivas = [max(0.0, valor) for valor in brutas]
-    soma = sum(positivas)
-    if not isfinite(soma) or soma <= 0:
+    normalizadas = _normalizar_percentagens(brutas)
+    if not normalizadas:
         return []
 
     previsoes = [
         ListaPrevista(
             lista=item.lista,
-            percentagem_prevista=round(valor / soma * 100.0, 2),
+            percentagem_prevista=round(valor, 2),
             percentagem_anterior=round(item.percentagem_votos, 2),
-            intervalo_95_min=round(max(0.0, valor / soma * 100.0 - intervalo_95_pp), 2),
-            intervalo_95_max=round(min(100.0, valor / soma * 100.0 + intervalo_95_pp), 2),
+            intervalo_95_min=round(max(0.0, valor - intervalo_95_pp), 2),
+            intervalo_95_max=round(min(100.0, valor + intervalo_95_pp), 2),
         )
-        for item, valor in zip(ultima.listas, positivas)
+        for item, valor in zip(ultima.listas, normalizadas)
     ]
     return sorted(previsoes, key=lambda p: p.percentagem_prevista, reverse=True)
+
+
+def _normalizar_percentagens(valores: list[float]) -> list[float]:
+    positivas = [max(0.0, valor) for valor in valores]
+    soma = sum(positivas)
+    if not isfinite(soma) or soma <= 0:
+        return []
+    return [valor / soma * 100.0 for valor in positivas]
 
 
 def _versao_dados(eleicoes: list[_EleicaoAgregada]) -> str:
@@ -200,10 +212,11 @@ def _versao_dados(eleicoes: list[_EleicaoAgregada]) -> str:
 
 def _validacao_cronologica(
     eleicoes: list[_EleicaoAgregada],
-) -> tuple[int, float, float, float]:
+) -> tuple[int, float, float, float, list[FoldValidacaoCronologica]]:
     """Avança o corte temporal e testa cada eleição seguinte fora do treino."""
     erros: list[float] = []
     folds = 0
+    detalhes: list[FoldValidacaoCronologica] = []
     for corte in range(2, len(eleicoes)):
         caracteristicas, alvos, indices = _criar_amostras(eleicoes[: corte + 1])
         ultimo_indice = max(indices)
@@ -216,24 +229,79 @@ def _validacao_cronologica(
             [caracteristicas[i] for i in treino],
             [alvos[i] for i in treino],
         )
-        previstos = modelo.predict([caracteristicas[i] for i in teste])
-        erros.extend(
-            real - float(previsto)
-            for real, previsto in zip(
-                [alvos[i] for i in teste],
-                previstos,
+        previstos = _normalizar_percentagens(
+            [
+                float(valor)
+                for valor in modelo.predict([caracteristicas[i] for i in teste])
+            ]
+        )
+        if not previstos:
+            continue
+        reais = [alvos[i] for i in teste]
+        erros_deste_teste = [
+            real - previsto for real, previsto in zip(reais, previstos)
+        ]
+        erros.extend(erros_deste_teste)
+        detalhes.append(
+            FoldValidacaoCronologica(
+                ano_treino_ate=eleicoes[corte - 1].ano,
+                ano_testado=eleicoes[corte].ano,
+                erro_medio_abs=round(
+                    sum(abs(erro) for erro in erros_deste_teste)
+                    / len(erros_deste_teste),
+                    2,
+                ),
+                rmse=round(
+                    sqrt(
+                        sum(erro * erro for erro in erros_deste_teste)
+                        / len(erros_deste_teste)
+                    ),
+                    2,
+                ),
+                listas=[
+                    ListaValidacaoCronologica(
+                        lista=eleicoes[corte].listas[indice].lista,
+                        percentagem_prevista=round(previsto, 2),
+                        percentagem_observada=round(real, 2),
+                        erro_pp=round(abs(erro), 2),
+                    )
+                    for indice, (real, previsto, erro) in enumerate(
+                        zip(reais, previstos, erros_deste_teste)
+                    )
+                ],
             )
         )
         folds += 1
     if not erros:
-        return 0, 0.0, 0.0, 0.0
+        return 0, 0.0, 0.0, 0.0, []
     mae = float(sum(abs(erro) for erro in erros) / len(erros))
     rmse = sqrt(float(sum(erro * erro for erro in erros)) / len(erros))
-    media = mae
+    media = sum(erros) / len(erros)
     variancia = sum((erro - media) ** 2 for erro in erros) / len(erros)
     desvio = sqrt(variancia)
     intervalo = 1.96 * desvio
-    return folds, round(mae, 2), round(rmse, 2), round(intervalo, 2)
+    return folds, round(mae, 2), round(rmse, 2), round(intervalo, 2), detalhes
+
+
+def _historico_sintetico(
+    eleicoes: list[_EleicaoAgregada],
+) -> list[EleicaoHistoricoSintetico]:
+    return [
+        EleicaoHistoricoSintetico(
+            ano=eleicao.ano,
+            participacao_pct=eleicao.participacao_pct,
+            votos_validos=eleicao.votos_validos,
+            listas=[
+                ListaHistoricoSintetico(
+                    lista=lista.lista,
+                    votos=lista.votos,
+                    percentagem=round(lista.percentagem_votos, 2),
+                )
+                for lista in eleicao.listas
+            ],
+        )
+        for eleicao in eleicoes
+    ]
 
 
 def _prever_numericos(eleicoes: list[_EleicaoAgregada]) -> tuple[float, int]:
@@ -271,16 +339,22 @@ def _calcular_previsao(
                 f"São necessárias pelo menos {MINIMO_ELEICOES} eleições sintéticas "
                 f"para gerar uma estimativa exploratória (existem {total})."
             ),
+            historico_sintetico=_historico_sintetico(eleicoes),
         )
 
     ultima = eleicoes[-1]
     versao_dados = _versao_dados(eleicoes)
-    chave_cache = f"tv:ia:previsao:v3:sinteticos:{ultima.eleicao_id}:{total}:{versao_dados}"
+    chave_cache = (
+        f"tv:ia:previsao:{VERSAO_MODELO}:sinteticos:"
+        f"{ultima.eleicao_id}:{total}:{versao_dados}"
+    )
     em_cache = cache.obter_json(chave_cache)
     if em_cache:
         return PrevisaoEleicaoResposta.model_validate_json(em_cache)
 
-    folds, mae, rmse, intervalo = _validacao_cronologica(eleicoes)
+    folds, mae, rmse, intervalo, detalhes_cronologicos = _validacao_cronologica(
+        eleicoes
+    )
     caracteristicas, alvos, _ = _criar_amostras(eleicoes)
     modelo_final = _RegressaoLinear()
     modelo_final.fit(caracteristicas, alvos)
@@ -306,6 +380,7 @@ def _calcular_previsao(
             mae=mae,
             rmse=rmse,
             intervalo_95_pp=intervalo,
+            detalhes_cronologicos=detalhes_cronologicos,
         ),
         versao_modelo=VERSAO_MODELO,
         versao_dados=versao_dados,
@@ -315,6 +390,7 @@ def _calcular_previsao(
         eleicao_base_id=ultima.eleicao_id,
         eleicao_base_titulo=ultima.titulo,
         previsoes=previsoes,
+        historico_sintetico=_historico_sintetico(eleicoes),
     )
     cache.guardar_json(chave_cache, resposta.model_dump_json(), TTL_CACHE_SEGUNDOS)
     return resposta

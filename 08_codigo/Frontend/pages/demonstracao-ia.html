@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pt-PT">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>try { var p = JSON.parse(localStorage.getItem("trustvote:preferencias") || "{}"); document.documentElement.dataset.theme = (p.theme ? p.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light" } catch (e) { }</script>
+  <meta name="description" content="Explore uma demonstração de IA com dados eleitorais totalmente fictícios.">
+  <link rel="icon"
+    href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%231f5a45%27/%3E%3Cpath d=%27M9 16.5l4.5 4.5L23 11%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%273%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E">
+  <title>Demonstração de IA | TrustVote</title>
+  <link rel="preload" href="../assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../css/style.css">
+  <script defer src="../js/views/icones.js"></script>
+  <script defer src="../js/views/layout.js"></script>
+  <script defer src="../js/models/servidor.js"></script>
+  <script defer src="../js/models/api.js"></script>
+  <script defer src="../js/models/sessao.js"></script>
+  <script defer src="../js/views/formatar.js"></script>
+  <script defer src="../js/models/eleicoes.js"></script>
+  <script defer src="../js/views/componentes.js"></script>
+  <script defer src="../js/views/equipa/previsao.js"></script>
+  <script defer src="../js/controllers/comum/menu.js"></script>
+  <script defer src="../js/controllers/comum/pagina.js"></script>
+  <script defer src="../js/controllers/comum/previsao.js"></script>
+  <script defer src="../js/controllers/publico/ia-demonstracao.js"></script>
+  <script defer src="../js/motion.js"></script>
+</head>
+
+<body>
+  <div data-layout="cabecalho"></div>
+  <div data-layout="caminho" data-atual="Demonstração de IA"></div>
+
+  <main id="conteudo" class="container content-page">
+    <h1>Demonstração de IA</h1>
+    <p class="lead">Explore a evolução dos dados, a estimativa e os testes de validação.</p>
+    <p class="history-demo-notice" role="note">
+      Esta página é pública e apenas de leitura. Usa exclusivamente dados sintéticos; não mostra
+      eleições, contas ou votos reais e não permite gerir nem alterar nada.
+    </p>
+    <div data-ia-demonstracao aria-live="polite"></div>
+    <p><a href="historico.html">Voltar ao histórico eleitoral</a></p>
+  </main>
+
+  <div data-layout="rodape"></div>
+</body>
+
+</html>
