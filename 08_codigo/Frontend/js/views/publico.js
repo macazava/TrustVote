@@ -42,6 +42,35 @@
       </article>`;
   };
 
+  const listComparison = (primeira, segunda) => {
+    const cartaoComparacao = (lista) => {
+      const candidatos = lista.membros.length
+        ? `<ul>${lista.membros.map((c) => `<li>${escapeHtml(c.nome)}</li>`).join("")}</ul>`
+        : '<p class="list-comparison-empty">Sem candidatos publicados.</p>';
+      const propostas = lista.membros
+        .map((c) => c.descricao)
+        .filter((descricao) => typeof descricao === "string" && descricao.trim())
+        .map((descricao) => `<li>${escapeHtml(descricao.trim())}</li>`);
+      const propostasHtml = propostas.length ? `<ul>${propostas.join("")}</ul>` : "";
+
+      return `
+        <article class="list-comparison-card">
+          <h3>${escapeHtml(lista.nome)}</h3>
+          <h4>Candidatos</h4>
+          ${candidatos}
+          <h4>Propostas publicadas</h4>
+          ${propostasHtml || '<p class="list-comparison-empty">Ainda sem propostas publicadas.</p>'}
+        </article>`;
+    };
+
+    return `
+      <div class="list-comparison-columns">
+        ${cartaoComparacao(primeira)}
+        ${cartaoComparacao(segunda)}
+      </div>
+      <p class="list-comparison-note">As informações e descrições são as publicadas pelas candidaturas; não são verificadas nem ordenadas pela plataforma.</p>`;
+  };
+
   // Resumo por cima das listas: a eleição, quantas listas há e o que fazer a seguir
   const listsSummary = (e, total) => `
     <div class="lists-summary">
@@ -135,5 +164,5 @@
       <a class="button button-primary" href="login.html?area=eleitor">Iniciar sessão ${TV.icon("arrow-right")}</a>
     </article>`;
 
-  TV.publicView = { notices, historyPeriod, historyStats, nextElection, lastCount, listCard, listsSummary, loginForResults };
+  TV.publicView = { notices, historyPeriod, historyStats, nextElection, lastCount, listCard, listComparison, listsSummary, loginForResults };
 })();

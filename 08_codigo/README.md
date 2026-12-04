@@ -70,7 +70,7 @@ passa a usá-la sem reiniciar.
 - O **Nginx** termina HTTPS, serve os ficheiros do frontend e encaminha `/api/` para
   `servidor1`/`servidor2`. A porta HTTP `8080` redireciona para HTTPS na `8443`.
 - O Redis guarda as sessões terminadas (logout imediato) e o limite de tentativas de login;
-  se cair, o site continua a funcionar sem essas duas proteções.
+  se cair, operações de autenticação falham com `503` para não contornar essas proteções.
 - O site abre-se sempre pelo Nginx: <https://127.0.0.1:8443> neste PC, ou
   `https://<IP do PC>:8443` a partir de outro computador da rede (com
   `NGINX_BIND_ADDRESS=0.0.0.0` no `.env`). A página e a API partilham a origem.
@@ -111,19 +111,19 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r Backend\requirements.txt
 ```
 
-### Passo 1 — Nada a configurar
+### Passo 1 — Configurar segredos locais
 
-Depois de clonar não é preciso criar nenhum ficheiro: o `compose.yaml` já traz valores
-locais por omissão e as **portas são fixas e iguais para toda a equipa**:
+Antes do primeiro arranque, copia `Infraestrutura/.env.example` para `Infraestrutura/.env`
+e define passwords fortes e únicas para PostgreSQL, aplicação, replicação e Redis.
+O Compose recusa arrancar se estes valores estiverem vazios. As **portas são fixas**:
 
 | Porta | Serviço |
 |---|---|
 | `8443` | site + API em HTTPS (<https://127.0.0.1:8443>) |
 | `8080` | HTTP, redireciona para a `8443` |
-| `15432` / `15433` / `5050` | só com `compose.debug.yaml`: BD primária, réplica e pgAdmin |
+| `15432` / `15433` / `5050` / `16379` | só com `compose.debug.yaml`: BD, pgAdmin e Redis local |
 
-Um `Infraestrutura\.env` (copiado do `.env.example`) só é preciso para usar passwords
-próprias ou abrir o site à rede (`NGINX_BIND_ADDRESS=0.0.0.0`).
+Por omissão, o Nginx só escuta em `127.0.0.1` e o registo só aceita números na lista oficial.
 
 ### Passo 2 — (Opcional) Certificado HTTPS confiável
 

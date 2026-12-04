@@ -30,9 +30,9 @@ def criar_amostras(
 ) -> tuple[list[list[float]], list[float], list[int]]:
     """Cria exemplos usando só a eleição anterior como entrada."""
     eleicoes = agrupar_por_eleicao(resultados)
-    if len(eleicoes) < 3:
+    if len(eleicoes) < 8:
         raise ValueError(
-            "São necessárias pelo menos três eleições para treinar "
+            "São necessárias pelo menos oito eleições sintéticas para treinar "
             "e testar uma previsão cronológica."
         )
 
@@ -75,16 +75,11 @@ def criar_amostras(
 def selecionar_origem(
     resultados: list[ResultadoEleitoral], origem: str | None
 ) -> tuple[str, list[ResultadoEleitoral]]:
-    # Mantemos separados os dados reais e os sintéticos para não misturar
-    # resultados oficiais com exemplos inventados.
+    # Esta demonstração usa exclusivamente dados sintéticos.
     origens_disponiveis = {resultado.origem for resultado in resultados}
-    if origem is None:
-        if len(origens_disponiveis) != 1:
-            raise ValueError(
-                "O CSV mistura dados reais e sintéticos. Escolha um conjunto "
-                "explicitamente com --origem real ou --origem sintetico."
-            )
-        origem = next(iter(origens_disponiveis))
+    if origens_disponiveis != {"sintetico"}:
+        raise ValueError("O protótipo só aceita dados sintéticos.")
+    origem = "sintetico"
 
     selecionados = [
         resultado for resultado in resultados if resultado.origem == origem
@@ -178,8 +173,8 @@ def main() -> None:
     )
     parser.add_argument(
         "--origem",
-        choices=("real", "sintetico"),
-        help="Escolhe a origem dos dados quando o CSV contém ambas.",
+        choices=("sintetico",),
+        help="O protótipo aceita apenas dados sintéticos.",
     )
     argumentos = parser.parse_args()
 

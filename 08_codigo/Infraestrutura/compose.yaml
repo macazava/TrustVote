@@ -1,10 +1,10 @@
 # TrustVote — infraestrutura Docker local
 # Arquitetura: nginx (TLS + LB) -> frontend1 + frontend2 (site)
 #                              -> servidor1 + servidor2 (API) -> db-primary (+ db-replica) / redis
-# Arranque num PC novo (sem configurar nada): `docker compose up -d --build`
+# Copie .env.example para .env e defina os segredos antes de executar `docker compose up -d --build`.
 # (o certificado HTTPS é criado sozinho se faltar).
 # Portas fixas para toda a equipa: https://127.0.0.1:8443 (http 8080 redireciona).
-# Credenciais: valores locais por omissão; um .env (ver .env.example) substitui-os. Documentação: README.md
+# Credenciais obrigatórias em .env (ver .env.example). Documentação: README.md
 
 name: trustvote
 
@@ -35,10 +35,11 @@ x-app: &app
     DATABASE_PORT: "5432"
     DATABASE_NAME: trustvote
     DATABASE_USER: trustvote
-    DATABASE_PASSWORD: ${TRUSTVOTE_DB_PASSWORD:-1234}
+    DATABASE_PASSWORD: ${TRUSTVOTE_DB_PASSWORD:?Defina TRUSTVOTE_DB_PASSWORD em Infraestrutura/.env}
     REDIS_HOST: redis
     REDIS_PORT: "6379"
-    REDIS_PASSWORD: ${REDIS_PASSWORD:-1234}
+    REDIS_PASSWORD: ${REDIS_PASSWORD:?Defina REDIS_PASSWORD em Infraestrutura/.env}
+    REGISTO_RESTRITO: ${REGISTO_RESTRITO:-true}
     JWT_SECRET: ${JWT_SECRET:-}
   volumes:
     - segredos:/segredos
@@ -99,10 +100,10 @@ x-postgres: &postgres
   environment: &pg-env
     POSTGRES_USER: postgres
     POSTGRES_DB: trustvote
-    POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-1234}
-    TRUSTVOTE_DB_PASSWORD: ${TRUSTVOTE_DB_PASSWORD:-1234}
+    POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD em Infraestrutura/.env}
+    TRUSTVOTE_DB_PASSWORD: ${TRUSTVOTE_DB_PASSWORD:?Defina TRUSTVOTE_DB_PASSWORD em Infraestrutura/.env}
     REPLICATION_USER: replicator
-    REPLICATION_PASSWORD: ${REPLICATION_PASSWORD:-1234}
+    REPLICATION_PASSWORD: ${REPLICATION_PASSWORD:?Defina REPLICATION_PASSWORD em Infraestrutura/.env}
   healthcheck:
     test: [ "CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\"" ]
     interval: 5s
@@ -121,7 +122,7 @@ x-monitor: &monitor
   container_name: trustvote-monitor
   command: [ "python", "-u", "/monitor/monitor.py" ]
   environment:
-    POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-1234}
+    POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD em Infraestrutura/.env}
     MONITOR_NOS: ${DB_HOSTS:-db-primary,db-replica}
   volumes:
     - ./docker/monitor/monitor.py:/monitor/monitor.py:ro
@@ -233,7 +234,7 @@ services:
     container_name: trustvote-redis
     environment:
       # redis-cli lê a password desta variável (usado no healthcheck)
-      REDISCLI_AUTH: ${REDIS_PASSWORD:-1234}
+      REDISCLI_AUTH: ${REDIS_PASSWORD:?Defina REDIS_PASSWORD em Infraestrutura/.env}
     command: [ "sh", "-c", "exec redis-server /usr/local/etc/redis/redis.conf --requirepass \"$$REDISCLI_AUTH\"" ]
     volumes:
       - ./docker/redis/redis.conf:/usr/local/etc/redis/redis.conf:ro

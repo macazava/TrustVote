@@ -71,6 +71,27 @@
         </div>
         <p class="lead" data-listas-lead>Listas candidatas: quem são e o que propõem.</p>
 
+        <section class="list-comparison" data-list-comparison hidden aria-labelledby="list-comparison-title">
+          <h2 id="list-comparison-title">Compare duas listas</h2>
+          <p>Veja os candidatos e as propostas publicadas lado a lado. A plataforma não classifica nem recomenda candidaturas.</p>
+          <form class="list-comparison-form" data-list-comparison-form>
+            <label class="field-label">Primeira lista
+              <select data-compare-first required>
+                <option value="" selected disabled>Escolher lista</option>
+              </select>
+            </label>
+            <label class="field-label">Segunda lista
+              <select data-compare-second required>
+                <option value="" selected disabled>Escolher lista</option>
+              </select>
+            </label>
+            <button class="button button-outline" type="submit">Comparar</button>
+          </form>
+          <div class="list-comparison-result" data-compare-result aria-live="polite">
+            <p class="muted">Escolha duas listas diferentes para começar.</p>
+          </div>
+        </section>
+
         <div class="candidate-grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3" data-candidates></div>
 
         <p class="notice">A obter as listas a partir da plataforma…</p>

@@ -17,7 +17,7 @@ COLUNAS_OBRIGATORIAS = {
     "fonte",
 }
 # Os dados podem ser reais (oficiais) ou sintéticos (inventados para demonstração).
-ORIGENS_PERMITIDAS = {"real", "sintetico"}
+ORIGENS_PERMITIDAS = {"sintetico"}
 
 
 # Cada objecto deste tipo guarda os dados de uma lista numa eleição.
@@ -98,7 +98,7 @@ def carregar_resultados(caminho: Path | None = None) -> list[ResultadoEleitoral]
                 )
             if resultado.origem not in ORIGENS_PERMITIDAS:
                 raise ValueError(
-                    f"Origem deve ser 'real' ou 'sintetico' "
+                    f"A origem deve ser 'sintetico' "
                     f"(linha {numero_linha})."
                 )
 

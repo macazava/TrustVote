@@ -87,6 +87,7 @@
     // Previsão IA (apenas administradores)
     ia: {
       previsaoProxima: () => get("/ia/previsao-proxima"),
+      previsaoDemonstracao: () => get("/ia/previsao-demonstracao"),
     },
   };
 })();

@@ -33,6 +33,10 @@ class MuitasTentativasError(Exception):
     """Demasiados pedidos falhados seguidos (ex.: palavra-passe errada)."""
 
 
+class DependenciaIndisponivelError(Exception):
+    """Uma dependência necessária para uma operação segura está indisponível."""
+
+
 def registar_tratadores(app: FastAPI) -> None:
     """Liga cada erro de negócio ao código HTTP correspondente."""
 
@@ -76,6 +80,15 @@ def registar_tratadores(app: FastAPI) -> None:
     async def _muitas_tentativas(_pedido: Request, erro: MuitasTentativasError):
         return JSONResponse(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            content={"detail": str(erro)},
+        )
+
+    @app.exception_handler(DependenciaIndisponivelError)
+    async def _dependencia_indisponivel(
+        _pedido: Request, erro: DependenciaIndisponivelError
+    ):
+        return JSONResponse(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             content={"detail": str(erro)},
         )
 

@@ -5,17 +5,9 @@ linear simples para estimar a percentagem de votos por lista.
 
 ## Estado dos dados
 
-Ainda não foi confirmada uma fonte pública oficial com resultados de votos da
-Associação de Estudantes da Universidade Europeia. Por isso, `dados.csv` contém
-apenas linhas **sintéticas**, criadas para testar o formato e o leitor. Não são
-resultados reais e não devem ser usados para afirmar que o modelo prevê eleições.
-
-Quando forem encontrados resultados oficiais:
-
-1. confirmar os valores numa ata, comunicado ou publicação oficial;
-2. acrescentar os resultados agregados, sem dados pessoais;
-3. indicar `real` em `origem` e guardar o URL ou referência em `fonte`;
-4. manter as linhas sintéticas identificadas como `sintetico`.
+`dados.csv` contém apenas linhas **sintéticas**, criadas para testar o formato,
+os cálculos e a interface. Não são resultados reais e não devem ser usados para
+afirmar que o modelo prevê eleições. Esta demonstração não aceita dados reais.
 
 ## Formato do CSV
 
@@ -29,8 +21,8 @@ Cada linha representa uma lista numa eleição. As colunas são:
 | `votos_lista` | Votos obtidos pela lista |
 | `votos_validos` | Total de votos válidos nessa eleição |
 | `participacao_pct` | Participação eleitoral, em percentagem |
-| `origem` | `real` ou `sintetico` |
-| `fonte` | URL/referência oficial ou nota de que os dados são fictícios |
+| `origem` | Sempre `sintetico` nesta demonstração |
+| `fonte` | Nota de que os dados são fictícios |
 
 Mais tarde, a previsão deverá usar apenas informação que estaria disponível
 antes da eleição prevista. A percentagem de votos da eleição será o alvo a
@@ -52,7 +44,7 @@ python modelo.py
 `dados.py` verifica o CSV e apresenta as percentagens observadas. `modelo.py`
 cria exemplos de treino a partir de eleições consecutivas, testa o modelo na
 eleição mais recente e depois treina com todos os dados para estimar a próxima.
-Se o CSV contiver dados reais e sintéticos, escolhe a origem explicitamente,
+O protótipo aceita apenas dados sintéticos. Pode indicar a origem explicitamente,
 por exemplo `python modelo.py --origem sintetico`.
 
 ## Como funciona a previsão
@@ -78,7 +70,7 @@ mais recente. As percentagens previstas são ajustadas para somarem 100%.
 
 - Os exemplos atuais são **sintéticos**; a métrica calculada não demonstra
   capacidade de prever eleições reais.
-- Há apenas três eleições de exemplo, pelo que a avaliação é muito instável.
+- São necessárias pelo menos oito eleições sintéticas para produzir uma estimativa.
 - A estimativa é de percentagem de votos válidos, não de número absoluto de
   votos; para converter em votos seria necessário estimar também a participação.
 - A previsão assume que as listas da eleição mais recente voltam a concorrer.
@@ -86,7 +78,7 @@ mais recente. As percentagens previstas são ajustadas para somarem 100%.
 
 ## Próximas etapas
 
-1. Procurar resultados oficiais agregados e registar as fontes.
-2. Substituir ou complementar os exemplos sintéticos com esses resultados.
-3. Reavaliar o modelo quando houver mais eleições reais.
-4. Descrever a futura ligação ao TrustVote sem alegar que já está integrada.
+1. Aumentar o conjunto fictício para vários ciclos eleitorais.
+2. Guardar métricas MAE, RMSE e intervalos por execução.
+3. Reavaliar o modelo apenas com novos dados sintéticos.
+4. Manter a demonstração claramente separada da urna e dos resultados reais.
