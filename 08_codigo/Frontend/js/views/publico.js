@@ -20,9 +20,32 @@
 
   // ===== Listas: um cartão por lista, com candidatos e propostas =====
   // Os membros só aparecem quando acrescentam algo ao título (lista com nome próprio ou vários candidatos)
+  const propostasAcademicasAdicionais = {
+    "Lista A": [
+      "Tutoria entre estudantes para apoiar unidades curriculares com maior dificuldade.",
+      "Grupos de estudo orientados antes das épocas de avaliação.",
+    ],
+    "Lista B": [
+      "Empréstimo de calculadoras e material técnico para aulas práticas.",
+      "Repositório de apontamentos partilhados com autorização dos respetivos autores.",
+    ],
+    "Lista C": [
+      "Programa de mentoria académica para estudantes do primeiro ano.",
+      "Sessões de métodos de estudo, organização do tempo e preparação para avaliações.",
+    ],
+  };
+
+  const propostasDaLista = (nome, membros) => [
+    ...membros
+      .map((c) => c.descricao)
+      .filter((descricao) => typeof descricao === "string" && descricao.trim())
+      .map((descricao) => descricao.trim()),
+    ...(propostasAcademicasAdicionais[nome] || []),
+  ];
+
   const listCard = (nome, membros) => {
     const ehLista = nome.startsWith("Lista ");
-    const propostas = membros.map((c) => c.descricao).filter(Boolean);
+    const propostas = propostasDaLista(nome, membros);
     const mostrarMembros = membros.length > 1 || membros[0].nome !== nome;
     return `
       <article class="list-card">
@@ -47,9 +70,7 @@
       const candidatos = lista.membros.length
         ? `<ul>${lista.membros.map((c) => `<li>${escapeHtml(c.nome)}</li>`).join("")}</ul>`
         : '<p class="list-comparison-empty">Sem candidatos publicados.</p>';
-      const propostas = lista.membros
-        .map((c) => c.descricao)
-        .filter((descricao) => typeof descricao === "string" && descricao.trim())
+      const propostas = propostasDaLista(lista.nome, lista.membros)
         .map((descricao) => `<li>${escapeHtml(descricao.trim())}</li>`);
       const propostasHtml = propostas.length ? `<ul>${propostas.join("")}</ul>` : "";
 
@@ -58,7 +79,7 @@
           <h3>${escapeHtml(lista.nome)}</h3>
           <h4>Candidatos</h4>
           ${candidatos}
-          <h4>Propostas publicadas</h4>
+          <h4>Propostas</h4>
           ${propostasHtml || '<p class="list-comparison-empty">Ainda sem propostas publicadas.</p>'}
         </article>`;
     };
@@ -68,7 +89,7 @@
         ${cartaoComparacao(primeira)}
         ${cartaoComparacao(segunda)}
       </div>
-      <p class="list-comparison-note">As informações e descrições são as publicadas pelas candidaturas; não são verificadas nem ordenadas pela plataforma.</p>`;
+      <p class="list-comparison-note">A plataforma não classifica nem recomenda propostas.</p>`;
   };
 
   // Resumo por cima das listas: a eleição, quantas listas há e o que fazer a seguir
