@@ -50,6 +50,7 @@
         <h2>Histórico eleitoral</h2>
         <nav aria-label="Histórico eleitoral">
           <a href="#eleicoes-encerradas">Eleições encerradas</a>
+          <a href="#historico-demonstracao">Demonstração fictícia</a>
         </nav>
       </div>
       <div class="manager-card">
@@ -73,6 +74,18 @@
 
         <!-- Eleições encerradas (preenchido por controllers/publico/paginas.js) -->
         <div class="history-list" data-history></div>
+
+        <section class="history-demo" id="historico-demonstracao" aria-labelledby="historico-demonstracao-titulo">
+          <div class="history-demo-heading">
+            <div>
+              <p class="eyebrow">EXEMPLO FICTÍCIO</p>
+              <h2 id="historico-demonstracao-titulo">Histórico de demonstração · 2021–2024</h2>
+            </div>
+            <span class="history-demo-badge">DADOS SINTÉTICOS</span>
+          </div>
+          <p class="history-demo-notice">Estes registos são inventados para demonstração e não representam eleições reais. Estão separados dos totais e resultados oficiais.</p>
+          <div class="history-demo-list" data-history-demo aria-live="polite"></div>
+        </section>
       </article>
     </div>
 

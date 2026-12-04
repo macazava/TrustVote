@@ -211,4 +211,15 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
   }
+
+  const historyDemo = document.querySelector("[data-history-demo]");
+  if (historyDemo) {
+    ui.mount(historyDemo, async () => {
+      const lista = await api.publico.historicoDemonstracao();
+      historyDemo.innerHTML = lista.length
+        ? lista.map(view.historyDemoPeriod).join("")
+        : ui.empty("Sem registos de demonstração", "Os exemplos sintéticos ainda não estão disponíveis.");
+    });
+  }
+
 });

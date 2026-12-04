@@ -23,8 +23,10 @@ from app.schemas.votacao import (
     VotoPedido,
     VotoResposta,
 )
+from app.schemas.historico_demonstracao import EleicaoHistoricoDemonstracao
 from app.security.dependencias import exigir_administrador, utilizador_atual
 from app.services import votacao as servico
+from app.services import historico_demonstracao as servico_historico_demonstracao
 
 votacao_routers = APIRouter(tags=["votacao"])
 
@@ -93,6 +95,17 @@ def verificar_integridade(eleicao_id: int, sessao: Session = Depends(obter_sessa
 def obter_historico_publico(sessao: Session = Depends(obter_sessao_leitura)):
     """Eleições encerradas, sem votos por candidato."""
     return servico.obter_historico_publico(sessao)
+
+
+@votacao_routers.get(
+    "/publico/historico-demonstracao",
+    response_model=list[EleicaoHistoricoDemonstracao],
+)
+def obter_historico_demonstracao(
+    sessao: Session = Depends(obter_sessao_leitura),
+):
+    """Devolve anos fictícios isolados, sem os misturar no histórico real."""
+    return servico_historico_demonstracao.obter_historico(sessao)
 
 
 @votacao_routers.get("/publico/configuracao", response_model=ConfiguracaoPublica)

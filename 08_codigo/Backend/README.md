@@ -50,7 +50,11 @@ Os testes do limite podem ser executados a partir de `Backend` com
 A rota administrativa `GET /ia/previsao-demonstracao` usa apenas a tabela isolada
 `ia_demo_resultado`. O conjunto fictício local pode ser carregado manualmente com
 `testes/fixtures/previsao_demo.sql`; é identificado na resposta e na interface como
-sintético e nunca entra no histórico de eleições/votos.
+sintético e nunca entra no histórico de eleições/votos. A página pública tem uma
+secção separada de demonstração para 2021–2024, obtida por
+`GET /publico/historico-demonstracao`; esses registos não são contabilizados nas
+estatísticas do histórico real. Os resultados exemplificativos distribuem as
+vitórias pelas Listas A, B e C ao longo dos anos, sem deixar de ser dados fictícios.
 
 ---
 
@@ -300,6 +304,7 @@ o código antigo que tem em memória depois de editares um ficheiro.
 | `POST` | `/auth/login` | Devolve um token de acesso → `200` · `401` se as credenciais estão erradas · `429` depois de 5 falhas seguidas |
 | `GET` | `/publico/resumo` | Eleição em destaque, participação e candidaturas (sem votos por candidato) — lido na réplica |
 | `GET` | `/publico/historico` | Eleições encerradas, com datas, participação e hora do apuramento — lido na réplica |
+| `GET` | `/publico/historico-demonstracao` | Registos sintéticos de 2021–2024, separados do histórico real |
 | `GET` | `/publico/configuracao` | Regras reais da plataforma: duração da sessão, limite de tentativas de login e modo de apuramento |
 
 `POST /auth/register`:

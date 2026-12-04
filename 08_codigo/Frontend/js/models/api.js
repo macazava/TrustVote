@@ -74,6 +74,7 @@
     publico: {
       resumo: () => get("/publico/resumo", { auth: false }),
       historico: () => get("/publico/historico", { auth: false }),
+      historicoDemonstracao: () => get("/publico/historico-demonstracao", { auth: false }),
       configuracao: () => get("/publico/configuracao", { auth: false }),
     },
 

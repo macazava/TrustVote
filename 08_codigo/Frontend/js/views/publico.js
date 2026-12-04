@@ -130,6 +130,27 @@
       </div>
     </article>`;
 
+  const historyDemoPeriod = (e) => `
+    <article class="history-demo-period">
+      <div class="history-demo-year"><b>${number(e.ano)}</b></div>
+      <div class="history-demo-body">
+        <h3>Eleição académica demonstrativa</h3>
+        <p>Participação fictícia: <b>${percent(e.participacao_pct)}</b> · votos válidos: <b>${number(e.votos_validos)}</b></p>
+        <ul class="history-demo-results" aria-label="Votos fictícios por lista">
+          ${e.listas.map((lista) => {
+            const percentagem = e.votos_validos > 0 ? (lista.votos / e.votos_validos) * 100 : 0;
+            return `<li>
+              <span>${escapeHtml(lista.nome)}</span>
+              <span class="history-demo-result-bar" role="img" aria-label="${escapeHtml(`${number(lista.votos)} votos, ${percent(percentagem)}`)}">
+                <i style="width:${Math.max(0, Math.min(100, percentagem))}%"></i>
+              </span>
+              <b>${number(lista.votos)} · ${percent(percentagem)}</b>
+            </li>`;
+          }).join("")}
+        </ul>
+      </div>
+    </article>`;
+
   // Totais no topo da página: quantas eleições, quantos votos e a participação média
   const historyStats = (lista) => {
     const votos = lista.reduce((t, e) => t + (e.votos || 0), 0);
@@ -164,5 +185,5 @@
       <a class="button button-primary" href="login.html?area=eleitor">Iniciar sessão ${TV.icon("arrow-right")}</a>
     </article>`;
 
-  TV.publicView = { notices, historyPeriod, historyStats, nextElection, lastCount, listCard, listComparison, listsSummary, loginForResults };
+  TV.publicView = { notices, historyPeriod, historyDemoPeriod, historyStats, nextElection, lastCount, listCard, listComparison, listsSummary, loginForResults };
 })();
