@@ -6,7 +6,6 @@ COMMENT ON TABLE eleicao IS 'Atos eleitorais: rascunho, agendada, em curso ou en
 COMMENT ON TABLE ronda IS 'Voltas de cada eleição (1.ª e 2.ª): agendada, aberta, encerrada, apurada.';
 COMMENT ON TABLE candidato IS 'Candidaturas de cada eleição, por órgão e lista.';
 COMMENT ON TABLE ronda_candidato IS 'Candidatos que concorrem em cada volta.';
-COMMENT ON TABLE habilitacao IS 'Caderno eleitoral: quem pode votar em cada eleição.';
 COMMENT ON TABLE participacao IS 'Quem votou em cada volta (sem dizer em quem): impede votos repetidos.';
 COMMENT ON TABLE voto IS 'Em quem se votou, sem utilizador nem data; selo HMAC e hash do recibo.';
 COMMENT ON TABLE resultado IS 'Apuramento de cada volta (a linha sem candidato são os votos em branco).';

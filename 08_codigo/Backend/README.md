@@ -22,8 +22,8 @@ duas instâncias de aplicação definidas na infraestrutura Docker
 |---|---|
 | Autenticação | Registo de utilizadores (com **número de estudante**) e login real com **JWT (HS256)** e passwords em **Argon2** |
 | Dois fatores | **TOTP (RFC 6238)** por utilizador: `POST /auth/totp/configurar`, `/ativar` e `/desativar` (segredo em `ut_totp_secret`, estado em `ut_totp_ativo`; lógica em [`app/security/totp.py`](app/security/totp.py)) |
-| Elegibilidade | **Auto-habilitação**: ao registar-se, o eleitor fica habilitado nas eleições ainda não encerradas (tabela `habilitacao`) |
-| Gestão de eleições | `eleicao`, `candidato` (por **órgão social** e **lista**), `ronda`, `ronda_candidato` e `habilitacao`, com o ciclo rascunho → agendada → em curso → encerrada |
+| Elegibilidade | Qualquer utilizador registado pode votar: as eleições publicadas ficam visíveis assim que saem de rascunho, sem habilitar ninguém à parte |
+| Gestão de eleições | `eleicao`, `candidato` (por **órgão social** e **lista**), `ronda` e `ronda_candidato`, com o ciclo rascunho → agendada → em curso → encerrada |
 | Voto | Transação única em `participacao` + `voto`, um voto por volta, **voto em branco**, recibo verificável |
 | Integridade | Cada voto leva um **selo HMAC-SHA256**; um voto alterado ou inserido fora da API não conta. `GET /eleicoes/{id}/integridade` compara também a urna com as participações |
 | Apuramento | Ao encerrar uma volta, a contagem é gravada em `resultado` e a volta passa a `apurada`; com **quórum** configurável por eleição |
@@ -77,8 +77,8 @@ universidade europeia. Conceitos:
   individual a um órgão, com `curso` e `ano` opcionais.
 - **Rondas** (`ronda`) — 1.ª e 2.ª volta, com janela temporal própria.
 - **Elegibilidade** — quem vota tem **número de estudante** validado
-  (`ut_num_estudante`, único) e é **auto-habilitado** (`habilitacao`) no registo,
-  para todas as eleições ainda não encerradas.
+  (`ut_num_estudante`, único) e basta estar registado: qualquer conta ativa pode
+  votar nas eleições publicadas.
 
 > Anonimato: `participacao` regista **quem** votou e `voto` registra **a escolha**,
 sem ligação entre as duas — ver [secção 6](#6-base-de-dados).
@@ -230,7 +230,6 @@ propósito — o SQL é a fonte única do esquema. Ao criar a base de dados, o D
 | `eleicao` | ato eleitoral, estado e `ele_quorum` |
 | `ronda` | 1.ª/2.ª volta: `agendada` → `aberta` → `encerrada` → `apurada` |
 | `candidato`, `ronda_candidato` | candidaturas (por `cand_orgao`) e quem concorre em cada volta |
-| `habilitacao` | caderno eleitoral |
 | `participacao` | **quem** votou (com data) |
 | `voto` | **em quem** se votou (sem utilizador nem data); `vot_cand_id` a `NULL` = branco; `vot_hash` = SHA-256 do recibo; `vot_integridade` = selo HMAC |
 | `resultado` | apuramento de cada volta (a linha com `res_cand_id` a `NULL` são os brancos) |
@@ -331,7 +330,7 @@ Nas rotas protegidas envia-se `Authorization: Bearer <jwt>`.
 | `GET` | `/auth/eu` | Dados da conta |
 | `POST` | `/auth/logout` | Termina a sessão: o token deixa de ser aceite (`204`) |
 | `POST` | `/auth/password` | Muda a palavra-passe: `{"atual": "...", "nova": "..."}` |
-| `GET` | `/eleicoes?estado=` | Eleições visíveis: o eleitor só vê as publicadas em que está habilitado |
+| `GET` | `/eleicoes?estado=` | Eleições visíveis: qualquer utilizador registado vê as publicadas |
 | `GET` | `/eleicoes/{id}` | Eleição com candidatos e rondas |
 | `POST` | `/eleicoes/{id}/rondas/{numero}/votos` | `{"candidato_id": 3}` ou `{"branco": true}` → recibo · `409` se já votou |
 | `GET` | `/eleicoes/{id}/participacao` | Diz se já votou na volta atual |
@@ -350,7 +349,6 @@ sem token → `401`; com perfil `eleitor` → `403`.
 | `POST`, `PATCH` | `/eleicoes/{id}/rondas`, `/rondas/{numero}` | Cria a volta seguinte · altera as datas |
 | `POST` | `/eleicoes/{id}/rondas/{numero}/abrir`, `/encerrar` | Abre ou encerra uma volta |
 | `POST`, `PATCH`, `DELETE` | `/eleicoes/{id}/candidatos`, `/candidatos/{cid}` | Gere os candidatos |
-| `GET`, `POST`, `DELETE` | `/eleicoes/{id}/habilitados`, `/habilitados/{uid}` | Gere o caderno eleitoral |
 | `GET` | `/eleicoes/{id}/estatisticas` | Participação e votos por hora |
 | `GET` | `/eleicoes/{id}/integridade` | Selos dos votos e urna contra participações, por volta |
 | `GET`, `PATCH` | `/utilizadores`, `/utilizadores/{id}` | Lista, suspende ou muda o perfil |
@@ -359,9 +357,9 @@ sem token → `401`; com perfil `eleitor` → `403`.
 | `GET` | `/auditoria/verificar` | Recalcula a cadeia de hashes e indica o primeiro registo adulterado |
 | `GET`, `POST`, `DELETE` | `/estudantes-inscritos`, `/estudantes-inscritos/{num}` | Lista oficial de inscritos (`{"estudantes": [{"num_estudante": "20260001", "nome": "...", "curso": "..."}]}`) |
 
-Candidatos, voltas e caderno eleitoral geridos só dentro de `/eleicoes/{id}`, onde as
-regras de estado e a auditoria se aplicam (as rotas soltas `/candidatos`, `/rondas`,
-`/rondas-candidatos` e `/habilitacoes` foram retiradas).
+Candidatos e voltas geridos só dentro de `/eleicoes/{id}`, onde as regras de estado
+e a auditoria se aplicam (as rotas soltas `/candidatos`, `/rondas` e
+`/rondas-candidatos` foram retiradas).
 
 ### Códigos de erro
 

@@ -33,7 +33,7 @@ CREATE TABLE eleicao (
     ele_estado VARCHAR(50) NOT NULL DEFAULT 'rascunho',
     ele_ut_id BIGINT NOT NULL,
     ele_data TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    -- Participação mínima (% dos habilitados) para o resultado ser válido.
+    -- Participação mínima (% dos eleitores registados) para o resultado ser válido.
     ele_quorum DECIMAL(5, 2) NOT NULL DEFAULT 0,
     -- Encerra a eleição sozinha quando a última volta chega à hora de fim.
     ele_encerramento_auto BOOLEAN NOT NULL DEFAULT TRUE,
@@ -85,18 +85,6 @@ CREATE TABLE ronda_candidato (
     PRIMARY KEY (rc_ron_id, rc_cand_id),
     CONSTRAINT rc_fk_ronda FOREIGN KEY (rc_ron_id) REFERENCES ronda (ron_id) ON DELETE CASCADE,
     CONSTRAINT rc_fk_candidato FOREIGN KEY (rc_cand_id) REFERENCES candidato (cand_id) ON DELETE CASCADE
-);
-
--- ============================================
--- HABILITACAO (RF05: quem pode votar em cada eleição)
--- ============================================
-CREATE TABLE habilitacao (
-    hab_ele_id BIGINT NOT NULL,
-    hab_ut_id BIGINT NOT NULL,
-    hab_data TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (hab_ele_id, hab_ut_id),
-    CONSTRAINT hab_fk_eleicao FOREIGN KEY (hab_ele_id) REFERENCES eleicao (ele_id) ON DELETE CASCADE,
-    CONSTRAINT hab_fk_utilizador FOREIGN KEY (hab_ut_id) REFERENCES utilizador (ut_id) ON DELETE CASCADE
 );
 
 -- ============================================

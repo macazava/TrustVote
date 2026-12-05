@@ -18,15 +18,14 @@ from app.erros import (
     EstadoInvalidoError,
     NaoEncontradoError,
     RegistoDuplicadoError,
-    SemPermissaoError,
 )
 from app.models.ronda import Ronda
 from app.models.utilizador import Utilizador
 from app.repositories import candidato as repositorio_candidato
 from app.repositories import eleicao as repositorio_eleicao
-from app.repositories import habilitacao as repositorio_habilitacao
 from app.repositories import ronda as repositorio_ronda
 from app.repositories import ronda_candidato as repositorio_ronda_candidato
+from app.repositories import utilizador as repositorio_utilizador
 from app.repositories import votacao as repositorio
 from app.schemas.votacao import (
     ConfiguracaoPublica,
@@ -91,9 +90,6 @@ def votar(
     ):
         raise DadosInvalidosError("Esta votação não está aberta.")
 
-    if repositorio_habilitacao.obter(sessao, eleicao_id, utilizador.id) is None:
-        raise SemPermissaoError("Não está habilitado a votar nesta eleição.")
-
     if candidato_id is not None:
         candidato = repositorio_candidato.obter_por_id(sessao, candidato_id)
         if (
@@ -132,11 +128,11 @@ def obter_participacao(
 
 
 def _resultado_ronda(
-    sessao: Session, ronda: Ronda, habilitados: int, quorum: float
+    sessao: Session, ronda: Ronda, eleitores: int, quorum: float
 ) -> ResultadoRonda:
     contagem = apuramento.contagem_da_ronda(sessao, ronda)
     votantes = repositorio.contar_participacoes(sessao, ronda.id)
-    participacao = _percentagem(votantes, habilitados)
+    participacao = _percentagem(votantes, eleitores)
     return ResultadoRonda(
         ronda=ronda.numero,
         estado=ronda.estado,
@@ -158,11 +154,11 @@ def _resultado_ronda(
         percentagem_brancos=_percentagem(contagem.brancos, contagem.validos),
         invalidos=contagem.invalidos,
         votantes=votantes,
-        habilitados=habilitados,
+        eleitores=eleitores,
         participacao=participacao,
         quorum=quorum,
         # Comparado sem arredondar, para 49,96% não passar por 50%.
-        quorum_atingido=habilitados > 0 and votantes * 100 >= quorum * habilitados,
+        quorum_atingido=eleitores > 0 and votantes * 100 >= quorum * eleitores,
     )
 
 
@@ -184,9 +180,9 @@ def obter_resultados(
             "Os resultados ficam disponíveis quando a votação encerrar."
         )
 
-    habilitados = repositorio_habilitacao.contar(sessao, eleicao_id)
+    eleitores = repositorio_utilizador.contar_eleitores(sessao)
     return [
-        _resultado_ronda(sessao, ronda, habilitados, float(eleicao.quorum))
+        _resultado_ronda(sessao, ronda, eleitores, float(eleicao.quorum))
         for ronda in visiveis
     ]
 
@@ -218,7 +214,7 @@ def verificar_integridade(sessao: Session, eleicao_id: int) -> IntegridadeEleica
 def obter_estatisticas(sessao: Session, eleicao_id: int) -> Estatisticas:
     """Participação total e votos por hora nas últimas horas."""
     servico_eleicao.obter_eleicao(sessao, eleicao_id)
-    habilitados = repositorio_habilitacao.contar(sessao, eleicao_id)
+    eleitores = repositorio_utilizador.contar_eleitores(sessao)
     votantes = repositorio.contar_votantes(sessao, eleicao_id)
 
     agora = datetime.now(timezone.utc).replace(minute=0, second=0, microsecond=0)
@@ -232,9 +228,9 @@ def obter_estatisticas(sessao: Session, eleicao_id: int) -> Estatisticas:
             contagem[hora] += 1
 
     return Estatisticas(
-        habilitados=habilitados,
+        eleitores=eleitores,
         votantes=votantes,
-        participacao=_percentagem(votantes, habilitados),
+        participacao=_percentagem(votantes, eleitores),
         serie=[PontoSerie(hora=hora, votos=total) for hora, total in contagem.items()],
     )
 
@@ -244,7 +240,7 @@ def obter_historico_publico(sessao: Session) -> list[HistoricoEleicao]:
     historico = []
     for eleicao in reversed(repositorio_eleicao.listar(sessao, estado="encerrada")):
         rondas = repositorio_ronda.listar(sessao, eleicao_id=eleicao.id)
-        eleitores = repositorio_habilitacao.contar(sessao, eleicao.id)
+        eleitores = repositorio_utilizador.contar_eleitores(sessao)
         votos = repositorio.contar_votantes(sessao, eleicao.id)
         historico.append(
             HistoricoEleicao(
@@ -284,7 +280,7 @@ def obter_resumo_publico(sessao: Session) -> ResumoPublico:
         raise NaoEncontradoError("Ainda não há eleições públicas.")
 
     ronda = _ronda_atual(repositorio_ronda.listar(sessao, eleicao_id=eleicao.id))
-    eleitores = repositorio_habilitacao.contar(sessao, eleicao.id)
+    eleitores = repositorio_utilizador.contar_eleitores(sessao)
     votos = repositorio.contar_votantes(sessao, eleicao.id)
     candidatos = repositorio_candidato.listar(sessao, eleicao_id=eleicao.id)
     return ResumoPublico(

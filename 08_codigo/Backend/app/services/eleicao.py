@@ -11,7 +11,6 @@ from app.models.ronda import Ronda
 from app.models.utilizador import Utilizador
 from app.repositories import candidato as repositorio_candidato
 from app.repositories import eleicao as repositorio
-from app.repositories import habilitacao as repositorio_habilitacao
 from app.repositories import ronda as repositorio_ronda
 from app.repositories import ronda_candidato as repositorio_ronda_candidato
 from app.schemas.candidato import CandidatoResposta
@@ -58,14 +57,13 @@ def exigir_editavel(eleicao: Eleicao) -> None:
 def obter_eleicao_visivel(
     sessao: Session, eleicao_id: int, utilizador: Utilizador
 ) -> Eleicao:
-    """Devolve a eleição se o utilizador a puder ver; senão, como se não existisse."""
+    """Devolve a eleição se o utilizador a puder ver; senão, como se não existisse.
+
+    Qualquer utilizador registado vê as eleições publicadas; os rascunhos são só
+    da equipa.
+    """
     eleicao = obter_eleicao(sessao, eleicao_id)
-    if utilizador.perfil == "administrador":
-        return eleicao
-    if (
-        eleicao.estado == "rascunho"
-        or repositorio_habilitacao.obter(sessao, eleicao_id, utilizador.id) is None
-    ):
+    if utilizador.perfil != "administrador" and eleicao.estado == "rascunho":
         raise NaoEncontradoError(f"Não existe a eleição {eleicao_id}.")
     return eleicao
 
@@ -75,7 +73,7 @@ def listar_eleicoes(
 ) -> list[Eleicao]:
     if utilizador.perfil == "administrador":
         return repositorio.listar(sessao, estado=estado)
-    return repositorio.listar_para_eleitor(sessao, utilizador.id, estado=estado)
+    return repositorio.listar_publicadas(sessao, estado=estado)
 
 
 def detalhe_eleicao(sessao: Session, eleicao: Eleicao) -> EleicaoDetalhe:
@@ -141,11 +139,9 @@ def _validar_preparacao(sessao: Session, eleicao: Eleicao) -> Ronda:
         ronda is None
         or ronda.data_fim <= datetime.now(timezone.utc)
         or len(_candidatos_ativos(sessao, eleicao.id)) < 2
-        or repositorio_habilitacao.contar(sessao, eleicao.id) < 1
     ):
         raise EstadoInvalidoError(
-            "Para avançar: 1.ª volta com fim no futuro, pelo menos 2 candidatos "
-            "ativos e 1 eleitor habilitado."
+            "Para avançar: 1.ª volta com fim no futuro e pelo menos 2 candidatos ativos."
         )
     return ronda
 

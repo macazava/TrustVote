@@ -4,7 +4,6 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models.eleicao import Eleicao
-from app.models.habilitacao import Habilitacao
 
 
 def criar(
@@ -41,27 +40,11 @@ def listar(
     return list(sessao.scalars(consulta.order_by(Eleicao.id).limit(limite)))
 
 
-def listar_para_eleitor(
-    sessao: Session, utilizador_id: int, estado: str | None = None, limite: int = 100
+def listar_publicadas(
+    sessao: Session, estado: str | None = None, limite: int = 100
 ) -> list[Eleicao]:
-    """Eleições publicadas em que o utilizador está habilitado."""
-    consulta = (
-        select(Eleicao)
-        .join(Habilitacao, Habilitacao.eleicao_id == Eleicao.id)
-        .where(Habilitacao.utilizador_id == utilizador_id, Eleicao.estado != "rascunho")
-    )
+    """Eleições visíveis a qualquer eleitor: todas menos as que estão em rascunho."""
+    consulta = select(Eleicao).where(Eleicao.estado != "rascunho")
     if estado is not None:
         consulta = consulta.where(Eleicao.estado == estado)
     return list(sessao.scalars(consulta.order_by(Eleicao.id).limit(limite)))
-
-
-def listar_para_habilitacao(sessao: Session, limite: int = 1000) -> list[Eleicao]:
-    """Eleições em que um novo eleitor pode votar: ainda não encerradas."""
-    return list(
-        sessao.scalars(
-            select(Eleicao)
-            .where(Eleicao.estado != "encerrada")
-            .order_by(Eleicao.id)
-            .limit(limite)
-        )
-    )
