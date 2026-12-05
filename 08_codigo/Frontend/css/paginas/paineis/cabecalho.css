@@ -269,7 +269,8 @@ body[data-page="admin"] {
     }
 
     body[data-page="admin"] .panel-link {
-        justify-content: space-between;
+        justify-content: flex-start;
+        gap: 10px;
         min-height: 42px;
         padding: 0 var(--space-3) 0 var(--space-4);
         border: 1px solid transparent;
@@ -352,6 +353,7 @@ body[data-page="admin"] {
     }
 
     body[data-page="admin"] .nav-badge {
+        margin-left: auto;
         background: var(--color-on-dark-warning);
         color: var(--color-brand-deep);
     }
@@ -445,4 +447,105 @@ button.user-chip:focus-visible {
 
 button.user-chip:focus-visible .avatar {
     box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-focus);
+}
+
+/* ===== Modernização da navegação dos painéis: ícones + sidebar recolhível =====
+   Ícones nas duas áreas (eleitor e equipa) e, na Área da Equipa, a sidebar pode recolher para a
+   largura --sidebar-collapsed-w. O botão está em .panel-user; a preferência é guardada pelo
+   paineis.js (localStorage) e aplicada antes de pintar pelo script no <head> de equipa.html.
+   Só variáveis do tema, por isso continua correto no modo escuro e no alto contraste. */
+
+/* Ícones da navegação: ligeiramente maiores que o texto e mais discretos quando inativos */
+.panel-link .icon {
+    font-size: 1.15em;
+    opacity: 0.85;
+    transition: opacity var(--dur-fast) var(--ease-out);
+}
+
+.panel-link:hover .icon,
+.panel-link.active .icon {
+    opacity: 1;
+}
+
+.sidebar-toggle {
+    display: none;
+}
+
+@media (min-width: 1100px) {
+    .sidebar-toggle {
+        display: inline-grid;
+    }
+
+    /* A largura da sidebar e a margem do conteúdo animam juntas */
+    body[data-page="admin"] .dashboard-header {
+        transition: width var(--dur-base) var(--ease-out), min-height var(--dur-base) var(--ease-out),
+            box-shadow var(--dur-base) var(--ease-out);
+    }
+
+    body[data-page="admin"] .dashboard-wrap {
+        transition: margin-left var(--dur-base) var(--ease-out);
+    }
+
+    html[data-sidebar="collapsed"] body[data-page="admin"] .dashboard-header {
+        width: var(--sidebar-collapsed-w);
+        padding-inline: var(--space-3);
+    }
+
+    html[data-sidebar="collapsed"] body[data-page="admin"] .dashboard-wrap {
+        margin-left: var(--sidebar-collapsed-w);
+    }
+
+    /* Marca: fica só o símbolo, centrado */
+    html[data-sidebar="collapsed"] body[data-page="admin"] .dashboard-header .brand {
+        justify-content: center;
+        padding-inline: 0;
+    }
+
+    html[data-sidebar="collapsed"] body[data-page="admin"] .dashboard-header .brand > span:not(.brand-mark) {
+        display: none;
+    }
+
+    /* Navegação: ícones centrados, sem legenda */
+    html[data-sidebar="collapsed"] body[data-page="admin"] .panel-nav::before {
+        content: none;
+    }
+
+    html[data-sidebar="collapsed"] body[data-page="admin"] .panel-link {
+        justify-content: center;
+        padding-inline: 0;
+    }
+
+    html[data-sidebar="collapsed"] body[data-page="admin"] .panel-link > span:not(.nav-badge) {
+        display: none;
+    }
+
+    /* Selo de não lidos passa a ponto no canto do ícone */
+    html[data-sidebar="collapsed"] body[data-page="admin"] .nav-badge {
+        position: absolute;
+        top: 5px;
+        right: 10px;
+        min-width: 8px;
+        height: 8px;
+        padding: 0;
+        font-size: 0;
+    }
+
+    /* Conta: só o avatar, centrado */
+    html[data-sidebar="collapsed"] body[data-page="admin"] .user-chip {
+        justify-content: center;
+    }
+
+    html[data-sidebar="collapsed"] body[data-page="admin"] .user-chip > span:last-child {
+        display: none;
+    }
+
+    /* Ações passam a uma coluna de botões */
+    html[data-sidebar="collapsed"] body[data-page="admin"] .panel-user .logout-button {
+        flex: 0 0 auto;
+    }
+
+    /* A seta do botão aponta para o lado do movimento */
+    html[data-sidebar="collapsed"] body[data-page="admin"] .sidebar-toggle .icon {
+        transform: rotate(180deg);
+    }
 }

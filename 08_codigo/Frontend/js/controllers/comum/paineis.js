@@ -75,6 +75,27 @@
     window.addEventListener("resize", mostrarSeparadorAtivo);
     requestAnimationFrame(mostrarSeparadorAtivo);
 
+    // ===== Sidebar da Área da Equipa: recolher / expandir (só existe no equipa.html) =====
+    // A preferência fica em localStorage (trustvote:sidebar) e é aplicada antes de pintar pelo script no <head>.
+    const alternarSidebar = document.querySelector("[data-sidebar-toggle]");
+    if (alternarSidebar) {
+      const aplicarSidebar = (recolhida) => {
+        document.documentElement.dataset.sidebar = recolhida ? "collapsed" : "expanded";
+        alternarSidebar.setAttribute("aria-expanded", String(!recolhida));
+        const acao = recolhida ? "Expandir menu" : "Recolher menu";
+        alternarSidebar.setAttribute("aria-label", acao);
+        alternarSidebar.title = acao;
+      };
+      aplicarSidebar(document.documentElement.dataset.sidebar === "collapsed");
+      alternarSidebar.addEventListener("click", () => {
+        const recolhida = document.documentElement.dataset.sidebar !== "collapsed";
+        aplicarSidebar(recolhida);
+        try {
+          localStorage.setItem("trustvote:sidebar", recolhida ? "collapsed" : "expanded");
+        } catch (e) { }
+      });
+    }
+
     document.querySelectorAll("[data-view]").forEach((button) => {
       button.addEventListener("click", (event) => {
         const view = button.dataset.view;

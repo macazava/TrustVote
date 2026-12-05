@@ -34,8 +34,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const fixos = () => [
     ...[...document.querySelectorAll(".panel-nav [data-view], .panel-user [data-view]")].map((b) => ({
       grupo: "Separadores",
-      // Só o texto do botão (sem o número de mensagens por ler)
-      titulo: b.dataset.title || [...b.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join("").replace(/\s+/g, " ").trim(),
+      // Só o texto do botão (sem o número de mensagens por ler): o rótulo pode estar num <span> ou em texto solto
+      titulo: b.dataset.title || (b.querySelector(":scope > span:not(.nav-badge)")?.textContent || [...b.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join("")).replace(/\s+/g, " ").trim(),
       icone: "arrow-right",
       run: () => b.click(),
     })),
