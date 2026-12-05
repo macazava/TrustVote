@@ -15,7 +15,7 @@
   };
   const avisos = {
     agendar: "Os eleitores passam a ver a eleição e as datas. Os candidatos deixam de poder ser adicionados ou removidos.",
-    iniciar: "A votação abre para os eleitores habilitados.",
+    iniciar: "A votação abre para todos os eleitores registados.",
     encerrar: "A votação fecha, já não é possível votar e os votos são apurados. Os resultados passam a ser finais.",
   };
 

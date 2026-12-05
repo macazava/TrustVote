@@ -1,12 +1,10 @@
-/* Controller · auxiliares do fluxo "Criar eleição": modal de confirmação e
-   lista de eleições com destaque breve na que acabou de ser criada.
+/* Controller · auxiliar do fluxo "Criar eleição": modal de confirmação.
    Separado de eleicao-wizard-controller.js para manter os ficheiros < 200 linhas. */
 (function () {
   "use strict";
 
   const TV = window.TrustVote;
   const { ui } = TV;
-  const { panel } = TV.panels;
   const team = (TV.team = TV.team || {});
 
   // Modal de confirmação antes de criar: mostra título, datas e a pergunta.
@@ -71,17 +69,5 @@
       dialog.showModal();
       okBtn.focus();
     });
-  };
-
-  // Lista de eleições com destaque breve na linha que acabou de ser criada
-  team.renderElectionListComDestaque = async function (idDestaque) {
-    await team.renderElectionList();
-    const el = panel("elections");
-    const linha = el.querySelector(`[data-edit="${idDestaque}"]`)?.closest(".election-row");
-    if (linha) {
-      linha.classList.add("is-new");
-      linha.scrollIntoView({ behavior: "smooth", block: "center" });
-      setTimeout(() => linha.classList.remove("is-new"), 1300);
-    }
   };
 })();

@@ -99,24 +99,9 @@
     border: 0;
 }
 
-/* Destaque de entrada da nova eleição na lista */
-.election-row.is-new {
-    animation: election-new-in 1.2s var(--ease-out);
-}
-
-@keyframes election-new-in {
-    0% {
-        background: var(--color-brand-soft);
-    }
-    100% {
-        background: transparent;
-    }
-}
-
 @media (prefers-reduced-motion: reduce) {
     .wizard-step-content,
-    .confirm-create[open],
-    .election-row.is-new {
+    .confirm-create[open] {
         animation: none;
     }
 

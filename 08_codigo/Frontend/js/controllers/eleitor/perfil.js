@@ -14,7 +14,7 @@
     const el = panel("profile");
     const lista = voter.state.lista;
     const numeros = {
-      habilitado: lista.length,
+      disponiveis: lista.length,
       votadas: lista.filter((e) => e.votou).length,
       porVotar: lista.filter((e) => e.aberta && !e.votou).length,
     };

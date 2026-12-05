@@ -4,7 +4,8 @@
 
   const TV = window.TrustVote;
   const { api, elections } = TV;
-  const { panel, attempt } = TV.panels;
+  const { panel, attempt, go } = TV.panels;
+  const team = (TV.team = TV.team || {});
 
   // Texto do tempo que falta: "5 h", "1 dia", "3 dias" ou "Terminada"
   function timeLeft(fim) {
@@ -16,13 +17,18 @@
   }
 
   async function renderOverview() {
-    const [eleicao, lista] = await Promise.all([elections.featured(), api.eleicoes.listar()]);
+    const resumo = await api.eleicoes.listar();
+    const lista = elections.byRecent(
+      await Promise.all(resumo.map((e) => api.eleicoes.detalhe(e.id).then(elections.view)))
+    );
+    const eleicao = lista.find((e) => e.estado === "em_curso") || lista.find((e) => e.estado === "agendada") || null;
     const [stats, resultados] = eleicao
       ? await Promise.all([attempt(api.votacao.estatisticas(eleicao.id)), attempt(api.votacao.resultados(eleicao.id))])
       : [{ error: null }, { error: null }];
     const serie = (stats.data && stats.data.serie) || [];
 
-    panel("overview").innerHTML = TV.teamView.overview({
+    const el = panel("overview");
+    el.innerHTML = TV.teamView.overview({
       eleicao,
       lista,
       stats,
@@ -34,6 +40,13 @@
       rondaAtual: resultados.data && resultados.data[resultados.data.length - 1],
       restante: timeLeft(eleicao && eleicao.fim ? Date.parse(eleicao.fim) - Date.now() : null),
     });
+
+    el.querySelectorAll("[data-overview-edit]").forEach((button) =>
+      button.addEventListener("click", () => {
+        go("elections");
+        team.renderElectionForm(Number(button.dataset.overviewEdit));
+      })
+    );
   }
 
   (TV.team = TV.team || {}).renderOverview = renderOverview;

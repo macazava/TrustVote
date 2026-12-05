@@ -16,7 +16,7 @@
   };
   const avisos = {
     agendar: "Os eleitores passam a ver a eleição e as datas. Os candidatos deixam de poder ser adicionados ou removidos.",
-    iniciar: "A votação abre para os eleitores habilitados.",
+    iniciar: "A votação abre para todos os eleitores registados.",
     encerrar: "A votação fecha, já não é possível votar e os votos são apurados. Os resultados passam a ser finais.",
   };
 
@@ -27,15 +27,19 @@
     return new Date(d.getTime() + 6e4);
   };
 
-  // Lê os campos do formulário para o estado
+  // Lê os campos do formulário para o estado.
+  // Só os campos presentes no passo atual são lidos: cada passo mostra apenas
+  // alguns, e ler os ausentes reescreveria o resto para vazio (perda de dados).
   function lerForm(form, state) {
-    state.dados.titulo = form.titulo?.value.trim() || "";
-    state.dados.descricao = form.descricao?.value.trim() || "";
-    state.dados.inicio = form.inicio?.value || "";
-    state.dados.fim = form.fim?.value || "";
-    state.dados.quorum = form.quorum?.value ?? "0";
-    state.dados.auto = form.querySelector("[data-auto-close]")?.getAttribute("aria-checked") === "true";
-    state.dados.estado = form.estado?.value || "";
+    const dados = state.dados;
+    if (form.titulo) dados.titulo = form.titulo.value.trim();
+    if (form.descricao) dados.descricao = form.descricao.value.trim();
+    if (form.inicio) dados.inicio = form.inicio.value;
+    if (form.fim) dados.fim = form.fim.value;
+    if (form.quorum) dados.quorum = form.quorum.value;
+    const auto = form.querySelector("[data-auto-close]");
+    if (auto) dados.auto = auto.getAttribute("aria-checked") === "true";
+    if (form.estado) dados.estado = form.estado.value;
   }
 
   // Validação de um passo: devolve true se estiver OK, preenche state.erros
@@ -43,7 +47,7 @@
     const erros = {};
     if (passo === 1 && state.dados.titulo.length < 3)
       erros.titulo = "O título precisa de pelo menos 3 caracteres.";
-    if (passo === 2) {
+    if (passo === 3) {
       const ini = Date.parse(state.dados.inicio);
       const fim = Date.parse(state.dados.fim);
       if (!state.dados.inicio) erros.inicio = "Escolha a data de abertura.";
@@ -77,17 +81,23 @@
         quorum: e ? Number(e.quorum || 0) : 0,
         auto: !e || e.encerramento_automatico !== false,
         estado: e?.estado || "",
+        candidatos: (e?.candidatos || []).map((c) => ({ ...c })),
       },
       erros: {},
     };
 
+    // O wizard é o único bloco que muda a cada passo; o cartão das rondas fica
+    // fora dele para não desaparecer.
+    el.innerHTML = `<div data-wizard></div>${e ? '<div data-rounds-card></div>' : ""}`;
+    const wizardBox = el.querySelector("[data-wizard]");
+
     function render() {
-      el.innerHTML = TV.teamView.electionWizard(e, { editavel, next: e && transitions[e.estado], state });
+      wizardBox.innerHTML = TV.teamView.electionWizard(e, { editavel, next: e && transitions[e.estado], state });
       ligar();
     }
 
     function ligar() {
-      const form = el.querySelector("[data-election-form]");
+      const form = wizardBox.querySelector("[data-election-form]");
       if (!form) return;
       const message = form.querySelector(".form-message");
 
@@ -137,6 +147,9 @@
         if (e) guardarAlteracoes(form, message);
         else confirmarCriar(form, message);
       });
+
+      // Passo "Candidatos": liga o editor da lista em memória (só existe no passo 2)
+      team.candidatosStep?.ligar(wizardBox, state, render);
     }
 
     // Editar: guarda as alterações (com confirmação para mudança de estado)
@@ -151,6 +164,7 @@
             await api.eleicoes.atualizar(e.id, dados);
             if (r1) await api.eleicoes.atualizarRonda(e.id, 1, datas);
             else await api.eleicoes.criarRonda(e.id, datas);
+            await team.candidatosStep?.sincronizar(e.id, e.candidatos || [], state.dados.candidatos);
           }
           if (state.dados.estado) await api.eleicoes.acao(e.id, state.dados.estado);
         });
@@ -161,7 +175,7 @@
       }
     }
 
-    // Criar: modal de confirmação → loading no "Confirmar" → criar → fecho animado → lista com destaque
+    // Criar: confirmar, guardar candidatos e voltar à lista de eleições.
     async function confirmarCriar() {
       let novaId;
       const ok = await team.electionConfirmModal(state.dados, async () => {
@@ -173,27 +187,29 @@
       });
       if (!ok) return; // utilizador cancelou ou a criação falhou (erro já mostrado no modal)
 
-      // Fecha o formulário com animação suave e mostra a lista
-      const card = el.querySelector(".wizard-card");
+      // Grava os candidatos acrescentados no passo 2
+      try {
+        await team.candidatosStep?.sincronizar(novaId, [], state.dados.candidatos);
+      } catch (error) {
+        ui.toast(error.message, true);
+      }
+
+      // Fecha o formulário com animação suave
+      const card = wizardBox.querySelector(".wizard-card");
       if (card) {
         card.style.transition = "opacity 200ms var(--ease-out), transform 200ms var(--ease-out)";
         card.style.opacity = "0";
         card.style.transform = "translateY(-8px)";
       }
-      ui.toast("Eleição criada com sucesso");
-      // Limpa o progresso em memória
-      state.dados = { titulo: "", descricao: "", inicio: "", fim: "", quorum: 0, auto: true, estado: "" };
-      state.atual = 1;
-      state.erros = {};
-      setTimeout(() => team.renderElectionListComDestaque(novaId), 220);
+      ui.toast("Eleição criada.");
+      // Fecha o formulário e mantém a equipa no separador da lista de eleições.
+      setTimeout(() => ui.mount(panel("elections"), team.renderElectionList), 220);
     }
 
     render();
 
-    // Os três cartões de baixo (candidatos, eleitores, rondas) só em edição
+    // O cartão das rondas só em edição; os candidatos são um passo do wizard
     if (e) {
-      team.renderCandidatesCard?.(e);
-      team.renderVotersCard?.(e);
       team.renderRoundsCard?.(e);
     }
   };
