@@ -1,0 +1,109 @@
+/* Modernização das páginas Resultados e Candidatos (área da equipa).
+   Só melhorias visuais: hierarquia, espaço, estados de hover.
+   Nenhuma cor nova — reutiliza os tokens de --color-* e --radius-* / --shadow-* existentes. */
+
+/* ===== Resultados: cartão de topo com acento no topo ===== */
+.result-hero {
+    position: relative;
+    overflow: hidden;
+}
+
+/* Acento subtil na cor da marca no topo do cartão (não invade o conteúdo) */
+.result-hero::before {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--color-brand-fill), var(--color-indicator));
+    content: "";
+}
+
+.result-hero-badges {
+    gap: var(--space-3);
+}
+
+/* ===== Resultados: destaque do desfecho (vencedor / empate) ===== */
+.result-outcome {
+    align-items: center;
+    padding: var(--space-5) var(--space-6);
+    border-left-width: 4px;
+}
+
+/* Ícone dentro de um círculo para dar peso visual ao resultado */
+.result-outcome-icon {
+    display: grid;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    place-items: center;
+    padding: 0;
+    border-radius: 50%;
+    background: var(--color-surface);
+    font-size: var(--text-lg);
+}
+
+.result-outcome.is-win .result-outcome-icon {
+    background: var(--color-success-soft);
+    color: var(--color-success);
+}
+
+.result-outcome.is-warn .result-outcome-icon {
+    background: var(--color-warning-soft);
+    color: var(--color-warning);
+}
+
+.result-outcome b {
+    font-size: var(--text-2xl);
+    letter-spacing: -0.01em;
+}
+
+/* ===== Resultados: KPIs com cartões mais limpos ===== */
+/* Reaproveita a grelha de .voter-stats (divisórias de 1px); só melhora o espaço e o hover */
+.result-kpis .voter-stat {
+    padding: var(--space-5);
+    transition: background-color var(--dur-base) var(--ease-out);
+}
+
+.result-kpis .voter-stat:hover {
+    background: var(--color-bg-alt);
+}
+
+/* ===== Candidatos: faixa da eleição escolhida com acento ===== */
+.cand-strip {
+    position: relative;
+    overflow: hidden;
+}
+
+.cand-strip::before {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 3px;
+    height: 100%;
+    background: var(--color-brand-fill);
+    content: "";
+}
+
+/* ===== Candidatos: cartões com elevação suave ao passar o rato ===== */
+.cand-tile {
+    transition: border-color var(--dur-base) var(--ease-out),
+        box-shadow var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out);
+}
+
+.cand-grid .cand-tile:hover {
+    border-color: var(--color-brand-muted);
+    box-shadow: var(--card-shadow-hover);
+    transform: translateY(-2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cand-grid .cand-tile:hover {
+        transform: none;
+    }
+
+    .result-outcome-icon,
+    .result-hero::before {
+        transition: none;
+    }
+}
