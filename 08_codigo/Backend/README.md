@@ -48,9 +48,14 @@ Os testes do limite podem ser executados a partir de `Backend` com
 `python -m unittest discover -s app/testes -v`.
 
 A rota administrativa `GET /ia/previsao-demonstracao` usa apenas a tabela isolada
-`ia_demo_resultado`. O conjunto fictício local pode ser carregado manualmente com
-`testes/fixtures/previsao_demo.sql`; é identificado na resposta e na interface como
-sintético e nunca entra no histórico de eleições/votos. A página pública tem uma
+`ia_demo_resultado`. O conjunto fictício comum é carregado pelas migrações
+`007_dados_sinteticos_previsao.sql` a `010_vitorias_demo_distribuidas.sql`, aplicadas
+automaticamente ao arrancar a API. Assim, cada colega que atualize o projeto recebe os
+mesmos dados de demonstração, sem copiar a base local de outra pessoa. A fixture
+`testes/fixtures/previsao_demo.sql` contém os mesmos dados para testes ou carregamento
+manual de uma base isolada; não é necessário executá-la numa base que já aplicou as
+migrações. Estes dados são identificados como sintéticos e nunca entram no histórico
+real de eleições/votos. A página pública tem uma
 secção separada de demonstração para 2021–2024, obtida por
 `GET /publico/historico-demonstracao`; esses registos não são contabilizados nas
 estatísticas do histórico real. Os resultados exemplificativos distribuem as
