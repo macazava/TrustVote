@@ -372,7 +372,7 @@ Faz uma cópia com `pg_dump` para `Infraestrutura/backups/` (use o nó que estiv
 replicação não substitui backups, porque os erros lógicos também são replicados.
 
 ### Limitações conhecidas
-- **Registo aberto:** qualquer pessoa pode criar conta e fica habilitada a votar.
+- **Registo aberto:** qualquer pessoa pode criar conta e votar (basta estar registada).
 - **Um único PC:** todos os servidores são contentores na mesma máquina.
 - **O nginx é um ponto único de falha.** O monitor também: sem ele, a votação continua, mas não há
   novos failovers nem mudança para replicação assíncrona.

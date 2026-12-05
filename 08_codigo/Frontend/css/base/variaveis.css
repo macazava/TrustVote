@@ -233,6 +233,8 @@
    --header-h-compact: 60px;
    --sidebar-w: 256px;
    /* sidebar da Área da Equipa */
+   --sidebar-collapsed-w: 80px;
+   /* sidebar da equipa recolhida (só ícones) */
 
    font-family: var(--font-sans);
    color: var(--color-text);

@@ -1,4 +1,4 @@
-/* View · área da equipa, separador "Eleições": lista, formulário e cartões de candidatos, eleitores e rondas */
+/* View · área da equipa, separador "Eleições": lista, formulário e cartões de candidatos e rondas */
 (function () {
   "use strict";
 
@@ -92,7 +92,7 @@
 
           ${step(3, "Regras", "Validade do resultado e o que acontece à hora de fecho.", `
             <div class="field-label">
-              <span id="quorum-label">Quórum mínimo <span class="field-optional">% dos eleitores habilitados que têm de votar · 0 = sem quórum</span></span>
+              <span id="quorum-label">Quórum mínimo <span class="field-optional">% dos eleitores registados que têm de votar · 0 = sem quórum</span></span>
               <div class="quorum-control">
                 <input type="range" min="0" max="100" step="1" value="${quorum}" data-quorum-range aria-labelledby="quorum-label"${dis}>
                 <input type="number" name="quorum" min="0" max="100" step="0.01" value="${quorum}" aria-labelledby="quorum-label"${dis}>
@@ -126,7 +126,7 @@
           <div class="dash-card builder-preview-card" data-preview aria-live="off"></div>
         </aside>
       </form>
-      ${e ? '<div data-candidates-card></div><div data-voters-card></div><div data-rounds-card></div>' : ""}`;
+      ${e ? '<div data-candidates-card></div><div data-rounds-card></div>' : ""}`;
   }
 
   // 90 min → "1 h e 30 min"; 3 dias e 2 h → "3 dias e 2 h"
@@ -274,35 +274,6 @@
       ${editavel ? "" : '<p class="muted cand-locked">' + TV.icon("lock") + " Os candidatos só podem ser alterados antes de a votação começar.</p>"}`);
   }
 
-  // ===== Cartão do caderno eleitoral (quem pode votar) =====
-  function votersCard(habilitados, livres) {
-    const acoes = `<div class="row-actions">${habilitados.length ? '<button type="button" data-voter-csv>Exportar CSV</button>' : ""}${livres.length ? `<button class="button button-outline" type="button" data-voter-all>Habilitar todos (${livres.length})</button>` : ""}</div>`;
-    return card(`
-      ${cardHead("CADERNO ELEITORAL", `Eleitores habilitados · ${habilitados.length}`, acoes)}
-      ${habilitados.length
-        ? `<div class="table-scroll voter-picker"><table data-table="Pesquisar eleitores habilitados">
-            <thead><tr><th>Eleitor</th><th>E-mail</th><th>Habilitado em</th><th></th></tr></thead>
-            <tbody>${habilitados
-          .map(
-            (h) => `
-                <tr><td><b>${escapeHtml(h.nome)}</b></td><td>${escapeHtml(h.email)}</td><td data-sort="${escapeHtml(h.data)}">${dateTime(h.data)}</td>
-                <td><div class="row-actions"><button type="button" data-unvoter="${h.utilizador_id}">Remover</button></div></td></tr>`
-          )
-          .join("")}</tbody></table></div>`
-        : '<p class="muted">Nenhum eleitor habilitado. É preciso pelo menos 1 para agendar.</p>'}
-      ${livres.length
-        ? `<form class="inline-form" data-voter-form>
-            <label class="field-label">Habilitar eleitor
-              <select name="uid" required>
-                <option value="">Selecione um eleitor</option>
-                ${livres.map((u) => `<option value="${u.id}">${escapeHtml(u.nome)} · ${escapeHtml(u.email)}</option>`).join("")}
-              </select>
-            </label>
-            <button class="button button-primary" type="submit">Habilitar ${TV.icon("arrow-right")}</button>
-          </form>`
-        : ""}`);
-  }
-
   // ===== Cartão das rondas (1.ª e 2.ª volta) =====
   const roundRow = (e, r) => `
     <tr><td>${r.numero === 2 ? "2.ª" : "1.ª"} volta</td><td>${escapeHtml(period(r.data_inicio, r.data_fim))}</td>
@@ -333,5 +304,5 @@
           </form>`
         : ""}`);
 
-  Object.assign((TV.teamView = TV.teamView || {}), { electionList, electionForm, electionPreview, candidatesCard, candidatePreview, votersCard, roundsCard });
+  Object.assign((TV.teamView = TV.teamView || {}), { electionList, electionForm, electionPreview, candidatesCard, candidatePreview, roundsCard });
 })();

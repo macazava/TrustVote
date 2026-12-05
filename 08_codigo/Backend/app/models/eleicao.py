@@ -24,7 +24,7 @@ class Eleicao(Base):
     criada_em: Mapped[datetime] = mapped_column(
         "ele_data", DateTime(timezone=True), server_default=func.now()
     )
-    # Participação mínima (% dos habilitados) para o resultado ser válido.
+    # Participação mínima (% dos eleitores registados) para o resultado ser válido.
     quorum: Mapped[Decimal] = mapped_column(
         "ele_quorum", Numeric(5, 2), server_default=text("0")
     )

@@ -1,0 +1,172 @@
+/* Wizard "Criar/Editar eleição": stepper, passos, revisão e navegação.
+   Usa só tokens existentes (--radius-card 14px, --shadow-md, --color-brand, etc.).
+   Respeita prefers-reduced-motion e funciona no modo escuro. */
+
+/* ===== Cartão do wizard ===== */
+.wizard {
+    display: grid;
+    gap: var(--space-6);
+    margin-top: var(--space-6);
+}
+
+.wizard-card {
+    padding: var(--space-7) var(--space-7) var(--space-6);
+}
+
+/* ===== Stepper: círculos ligados por uma linha ===== */
+.wizard-stepper {
+    display: flex;
+    align-items: flex-start;
+    margin: 0 0 var(--space-7);
+    padding: 0;
+    list-style: none;
+}
+
+.wizard-step {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+    text-align: center;
+}
+
+.wizard-step:last-child {
+    flex: 0 0 auto;
+}
+
+.wizard-step-circle {
+    display: grid;
+    z-index: 1;
+    width: 36px;
+    height: 36px;
+    place-items: center;
+    border: 2px solid var(--color-border-strong);
+    border-radius: 50%;
+    background: var(--color-surface);
+    color: var(--color-text-subtle);
+    font-family: var(--font-heading);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    transition: all var(--dur-base) var(--ease-out);
+}
+
+.wizard-step.is-done .wizard-step-circle {
+    border-color: var(--color-brand-fill);
+    background: var(--color-brand-fill);
+    color: var(--color-on-brand);
+}
+
+.wizard-step.is-active .wizard-step-circle {
+    border-color: var(--color-brand-fill);
+    background: var(--color-brand-soft);
+    color: var(--color-brand);
+    box-shadow: var(--ring);
+}
+
+.wizard-step-label {
+    display: grid;
+    gap: 1px;
+    max-width: 120px;
+}
+
+.wizard-step-label b {
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+    font-weight: 600;
+}
+
+.wizard-step-label small {
+    color: var(--color-text-subtle);
+    font-size: 0.6875rem;
+}
+
+.wizard-step.is-active .wizard-step-label b,
+.wizard-step.is-done .wizard-step-label b {
+    color: var(--color-heading);
+}
+
+/* Linha entre passos */
+.wizard-step-line {
+    position: absolute;
+    top: 17px;
+    left: calc(50% + 18px);
+    width: calc(100% - 36px);
+    height: 2px;
+    background: var(--color-border-strong);
+    transition: background var(--dur-base) var(--ease-out);
+}
+
+.wizard-step.is-done .wizard-step-line {
+    background: var(--color-brand-fill);
+}
+
+/* ===== Cabeçalho de cada passo ===== */
+.wizard-step-head h2 {
+    margin: 0;
+    font-size: var(--text-xl);
+}
+
+.wizard-step-head p {
+    margin: 4px 0 var(--space-5);
+}
+
+/* Animação de entrada do passo */
+.wizard-step-content {
+    animation: wizard-step-in var(--dur-base) var(--ease-out);
+}
+
+@keyframes wizard-step-in {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+}
+
+/* ===== Grelha de revisão ===== */
+.review-grid {
+    display: grid;
+    gap: var(--space-3);
+}
+
+.review-block {
+    padding: var(--space-4) var(--space-5);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-bg-alt);
+}
+
+.review-block-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-bottom: var(--space-2);
+}
+
+.review-block-head h3 {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+}
+
+.review-block-head .link-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.review-block-value {
+    color: var(--color-text);
+    font-size: var(--text-sm);
+    line-height: 1.5;
+}
+
+.review-block-value b {
+    color: var(--color-heading);
+}

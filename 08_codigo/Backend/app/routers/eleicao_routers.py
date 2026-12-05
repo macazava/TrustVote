@@ -1,8 +1,8 @@
 """Endpoints de eleições.
 
-A consulta é para qualquer utilizador autenticado (o eleitor só vê as eleições
-em que está habilitado); tudo o que altera dados é só para administradores e
-fica registado na auditoria.
+A consulta é para qualquer utilizador autenticado (o eleitor vê as eleições
+publicadas); tudo o que altera dados é só para administradores e fica registado
+na auditoria.
 """
 
 from fastapi import APIRouter, Depends, status
@@ -21,11 +21,6 @@ from app.schemas.eleicao import (
     EleicaoDetalhe,
     EleicaoResposta,
 )
-from app.schemas.habilitacao import (
-    HabilitacaoLote,
-    HabilitacaoLoteResposta,
-    HabilitadoResposta,
-)
 from app.schemas.ronda import RondaDatas, RondaNova, RondaResposta
 from app.security.dependencias import (
     auditor_administrador,
@@ -34,13 +29,10 @@ from app.security.dependencias import (
 )
 from app.services import candidato as servico_candidato
 from app.services import eleicao as servico
-from app.services import habilitacao as servico_habilitacao
 from app.services import ronda as servico_ronda
 from app.services.auditoria import Auditor
 
 eleicao_routers = APIRouter(prefix="/eleicoes", tags=["eleicoes"])
-
-so_administradores = [Depends(exigir_administrador)]
 
 
 @eleicao_routers.post(
@@ -276,44 +268,3 @@ def apagar_candidato(
     """Remove um candidato antes de a votação começar."""
     servico_candidato.apagar_candidato(sessao, eleicao_id, candidato_id)
     auditar("Candidato removido", "candidato", candidato_id, eleicao_id=eleicao_id)
-
-
-# ===== Caderno eleitoral =====
-@eleicao_routers.get(
-    "/{eleicao_id}/habilitados",
-    response_model=list[HabilitadoResposta],
-    dependencies=so_administradores,
-)
-def listar_habilitados(eleicao_id: int, sessao: Session = Depends(obter_sessao)):
-    """Lista quem pode votar na eleição."""
-    return servico_habilitacao.listar_habilitados(sessao, eleicao_id)
-
-
-@eleicao_routers.post(
-    "/{eleicao_id}/habilitados", response_model=HabilitacaoLoteResposta
-)
-def habilitar(
-    eleicao_id: int,
-    dados: HabilitacaoLote,
-    sessao: Session = Depends(obter_sessao),
-    auditar: Auditor = Depends(auditor_administrador),
-):
-    """Habilita vários utilizadores de uma vez."""
-    resposta = servico_habilitacao.habilitar_lote(sessao, eleicao_id, dados.utilizador_ids)
-    auditar("Eleitores habilitados", "eleicao", eleicao_id, adicionados=resposta.adicionados)
-    return resposta
-
-
-@eleicao_routers.delete(
-    "/{eleicao_id}/habilitados/{utilizador_id}",
-    status_code=status.HTTP_204_NO_CONTENT,
-)
-def desabilitar(
-    eleicao_id: int,
-    utilizador_id: int,
-    sessao: Session = Depends(obter_sessao),
-    auditar: Auditor = Depends(auditor_administrador),
-):
-    """Retira um utilizador do caderno eleitoral."""
-    servico_habilitacao.desabilitar(sessao, eleicao_id, utilizador_id)
-    auditar("Eleitor retirado do caderno", "eleicao", eleicao_id, utilizador_id=utilizador_id)

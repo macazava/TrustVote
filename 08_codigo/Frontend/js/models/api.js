@@ -51,9 +51,6 @@
       criarCandidato: (id, dados) => post(`/eleicoes/${id}/candidatos`, dados),
       atualizarCandidato: (id, cid, dados) => patch(`/eleicoes/${id}/candidatos/${cid}`, dados),
       apagarCandidato: (id, cid) => del(`/eleicoes/${id}/candidatos/${cid}`),
-      habilitados: (id) => get(`/eleicoes/${id}/habilitados`),
-      habilitar: (id, ids) => post(`/eleicoes/${id}/habilitados`, { utilizador_ids: ids }),
-      desabilitar: (id, uid) => del(`/eleicoes/${id}/habilitados/${uid}`),
     },
 
     votacao: {

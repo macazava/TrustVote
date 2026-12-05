@@ -1,10 +1,9 @@
-/* Controller · área da equipa, dentro de uma eleição: candidatos, caderno eleitoral e rondas */
+/* Controller · área da equipa, dentro de uma eleição: candidatos e rondas */
 (function () {
   "use strict";
 
   const TV = window.TrustVote;
-  const { api, ui, elections, download } = TV;
-  const { fullDate, slug } = TV.format;
+  const { api, ui, elections } = TV;
   const { panel } = TV.panels;
   const team = (TV.team = TV.team || {});
 
@@ -158,46 +157,6 @@
     );
   };
 
-  // ===== Caderno eleitoral: quem pode votar =====
-  team.renderVotersCard = async function renderVotersCard(e) {
-    const el = box("voters");
-    await ui.mount(el, async () => {
-      const [habilitados, todos] = await Promise.all([api.eleicoes.habilitados(e.id), api.utilizadores.listar("eleitor")]);
-      const ids = new Set(habilitados.map((h) => h.utilizador_id));
-      const livres = todos.filter((u) => !ids.has(u.id) && u.ativo);
-
-      el.innerHTML = TV.teamView.votersCard(habilitados, livres);
-
-      const reload = () => renderVotersCard(e);
-      // Exporta só quem pode votar (não inclui votos)
-      el.querySelector("[data-voter-csv]")?.addEventListener("click", () =>
-        download.csv(`caderno-eleitoral-${slug(e.titulo)}`, ["Nome", "E-mail", "Habilitado em"], habilitados.map((h) => [h.nome, h.email, fullDate(h.data)]))
-      );
-      el.querySelector("[data-voter-all]")?.addEventListener("click", safely(async (event) => {
-        const r = await ui.busy(event.currentTarget, "A habilitar…", () => api.eleicoes.habilitar(e.id, livres.map((u) => u.id)));
-        ui.toast(`${r.adicionados} eleitor(es) habilitado(s).`);
-        reload();
-      }));
-      el.querySelector("[data-voter-form]")?.addEventListener("submit", (event) => {
-        event.preventDefault();
-        safely(async () => {
-          await api.eleicoes.habilitar(e.id, [Number(event.currentTarget.uid.value)]);
-          reload();
-        })();
-      });
-      el.querySelectorAll("[data-unvoter]").forEach((b) =>
-        b.addEventListener("click", () =>
-          ui.undoable({
-            text: "Eleitor retirado do caderno eleitoral.",
-            hide: [b.closest("tr")],
-            commit: () => api.eleicoes.desabilitar(e.id, b.dataset.unvoter),
-            after: reload,
-          })
-        )
-      );
-    });
-  };
-
   // ===== Rondas: abrir, encerrar e criar a 2.ª volta =====
   team.renderRoundsCard = function renderRoundsCard(e) {
     const el = box("rounds");
@@ -213,7 +172,7 @@
         const volta = b.dataset.round === "2" ? "2.ª volta" : "1.ª volta";
         const ok = await ui.confirm({
           title: `${abrir ? "Abrir" : "Encerrar"} a ${volta}?`,
-          text: abrir ? "Os eleitores habilitados passam a poder votar nesta volta." : "A votação desta volta fecha e já não é possível votar.",
+          text: abrir ? "Os eleitores registados passam a poder votar nesta volta." : "A votação desta volta fecha e já não é possível votar.",
           ok: abrir ? "Abrir volta" : "Encerrar volta",
           danger: !abrir,
         });

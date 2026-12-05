@@ -55,7 +55,7 @@
       <div class="kpi-bar" aria-hidden="true"><i style="width:${Math.min(100, r.participacao || 0)}%"></i>${r.quorum ? `<em style="left:${Math.min(100, r.quorum)}%"></em>` : ""}</div>`;
     return `
       <div class="voter-stats result-kpis">
-        ${kpi("Participação", percent(r.participacao), `${number(r.votantes)} de ${plural(r.habilitados, "eleitor", "eleitores")}`, quorumBar, "brand")}
+        ${kpi("Participação", percent(r.participacao), `${number(r.votantes)} de ${plural(r.eleitores, "eleitor", "eleitores")}`, quorumBar, "brand")}
         ${kpi("Votos válidos", number(total), r.votantes ? `${percent((total / r.votantes) * 100)} dos votantes` : "em candidaturas")}
         ${kpi("Votos em branco", number(r.brancos), percent(r.percentagem_brancos))}
         ${r.quorum
@@ -186,7 +186,7 @@
         historico.map(({ e, stats }) => ({
           nome: e.titulo,
           valor: stats ? stats.participacao : 0,
-          detalhe: stats ? `${number(stats.votantes)} de ${number(stats.habilitados)} votaram` : "sem dados",
+          detalhe: stats ? `${number(stats.votantes)} de ${number(stats.eleitores)} votaram` : "sem dados",
         })),
         "Participação em cada eleição encerrada"
       )}

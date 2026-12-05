@@ -176,7 +176,7 @@
     border-top: 1px solid var(--color-rule);
 }
 
-/* Formulário em linha (adicionar candidato, habilitar eleitor, alterar a palavra-passe) */
+/* Formulário em linha (adicionar candidato, criar 2.ª volta, alterar a palavra-passe) */
 .inline-form {
     display: flex;
     flex-wrap: wrap;

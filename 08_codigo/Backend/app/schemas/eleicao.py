@@ -13,7 +13,7 @@ class EleicaoCriar(BaseModel):
 
     titulo: str = Field(min_length=3, max_length=150)
     descricao: str | None = Field(default=None, max_length=5000)
-    # Participação mínima (% dos habilitados) para o resultado ser válido; 0 = sem quórum.
+    # Participação mínima (% dos eleitores registados) para o resultado ser válido; 0 = sem quórum.
     quorum: float = Field(default=0, ge=0, le=100)
     # Encerra a eleição sozinha à hora de fim da última volta.
     encerramento_automatico: bool = True

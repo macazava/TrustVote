@@ -83,7 +83,7 @@
       "Participação",
       "",
       `<div class="profile-numbers">
-        ${numero(n.habilitado, n.habilitado === 1 ? "eleição disponível" : "eleições disponíveis")}
+        ${numero(n.disponiveis, n.disponiveis === 1 ? "eleição disponível" : "eleições disponíveis")}
         ${numero(n.votadas, n.votadas === 1 ? "voto registado" : "votos registados")}
         ${numero(n.porVotar, "por votar")}
       </div>

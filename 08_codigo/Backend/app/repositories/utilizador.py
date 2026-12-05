@@ -1,6 +1,6 @@
 """Acesso à tabela de utilizadores."""
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.models.utilizador import Utilizador
@@ -35,6 +35,15 @@ def listar(
     if perfil is not None:
         consulta = consulta.where(Utilizador.perfil == perfil)
     return list(sessao.scalars(consulta.order_by(Utilizador.id).limit(limite)))
+
+
+def contar_eleitores(sessao: Session) -> int:
+    """Número de utilizadores registados que podem votar (todos menos a equipa)."""
+    return sessao.scalar(
+        select(func.count())
+        .select_from(Utilizador)
+        .where(Utilizador.perfil != "administrador")
+    )
 
 
 def criar(

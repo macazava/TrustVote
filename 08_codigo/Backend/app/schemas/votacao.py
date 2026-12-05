@@ -57,7 +57,7 @@ class ResultadoRonda(BaseModel):
     # Votos com selo de integridade inválido: não contam.
     invalidos: int
     votantes: int
-    habilitados: int
+    eleitores: int
     participacao: float
     quorum: float
     quorum_atingido: bool
@@ -83,7 +83,7 @@ class PontoSerie(BaseModel):
 
 
 class Estatisticas(BaseModel):
-    habilitados: int
+    eleitores: int
     votantes: int
     participacao: float
     serie: list[PontoSerie]

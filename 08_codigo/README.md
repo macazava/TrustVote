@@ -210,8 +210,8 @@ outros dispositivos.
 | Pelo IP do PC (outro computador da rede) | `https://<IP do PC>:8443` |
 | pgAdmin (com o ficheiro de debug) | <http://127.0.0.1:5050> |
 
-O registo exige o **número de estudante** (identificador do eleitor) e a conta é
-automaticamente habilitada a votar nas eleições ainda não encerradas. Para testar as
+O registo exige o **número de estudante** (identificador do eleitor) e qualquer conta
+registada pode votar em todas as eleições publicadas. Para testar as
 rotas de administração, cria uma conta e promove-a:
 
 ```powershell
@@ -299,7 +299,7 @@ Detalhes em [Backend/README.md](Backend/README.md).
 Estado atual, em resumo:
 
 **Backend** — feito: registo (com nº de estudante), login com JWT, TOTP opcional,
-gestão de eleições, candidaturas, rondas e caderno eleitoral, **voto anónimo**,
+gestão de eleições, candidaturas e rondas, **voto anónimo**,
 contagem de resultados, estatísticas e resumo público.
 
 Falta expor, no backend, as rotas que o frontend já invoca:

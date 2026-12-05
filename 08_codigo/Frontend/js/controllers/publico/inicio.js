@@ -67,7 +67,7 @@ document.addEventListener("DOMContentLoaded", () => {
       pill.outerHTML = TV.blocks.stateBadge("indisponivel", online ? "SEM DADOS PÚBLICOS" : "SERVIDOR INDISPONÍVEL");
       hub.querySelector("h3").textContent = online ? "Sem eleições públicas" : "Eleição indisponível";
       hub.querySelector("[data-hub-copy]").textContent = online
-        ? "Inicie sessão para consultar as eleições em que está habilitado."
+        ? "Inicie sessão para consultar as eleições disponíveis."
         : "Não foi possível contactar o servidor TrustVote. Tente novamente dentro de momentos.";
       if (!online) {
         hub.querySelector("[data-hub-copy]").insertAdjacentHTML("beforeend", ' <button class="link-button" type="button" data-retry>Tentar novamente</button>');

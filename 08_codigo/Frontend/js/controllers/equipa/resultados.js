@@ -75,7 +75,7 @@
           ...resultRows(r, e.candidatos).map((l) => [e.titulo, `${r.ronda}.ª volta`, l.nome, l.detalhe, l.votos, percent(l.percentagem)]),
           [e.titulo, `${r.ronda}.ª volta`, "Votos em branco", "", r.brancos, percent(r.percentagem_brancos)],
         ]);
-        if (stats) linhas.push([], ["Participação", "", "", "", `${stats.votantes} de ${stats.habilitados}`, percent(stats.participacao)]);
+        if (stats) linhas.push([], ["Participação", "", "", "", `${stats.votantes} de ${stats.eleitores}`, percent(stats.participacao)]);
         download.csv(`resultados-${slug(e.titulo)}`, ["Eleição", "Volta", "Candidato", "Lista", "Votos", "Percentagem"], linhas);
       });
     }
