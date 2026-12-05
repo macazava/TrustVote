@@ -5,6 +5,9 @@ from dataclasses import dataclass
 from pathlib import Path
 
 
+# ======================================================================
+# PARTE DA CAMILA - estrutura do ficheiro CSV e criação dos resultados
+# ======================================================================
 # Todas as colunas que o CSV tem de ter para o protótipo funcionar.
 COLUNAS_OBRIGATORIAS = {
     "eleicao_id",
@@ -59,6 +62,9 @@ def carregar_resultados(caminho: Path | None = None) -> list[ResultadoEleitoral]
         chaves_vistas = set()
         dados_por_eleicao = {}
 
+        # ==================================================================
+        # PARTE DA TAHA - validação da integridade dos dados
+        # ==================================================================
         # Lemos o CSV linha a linha, convertemos os valores, e validamos tudo.
         for numero_linha, linha in enumerate(leitor, start=2):
             try:

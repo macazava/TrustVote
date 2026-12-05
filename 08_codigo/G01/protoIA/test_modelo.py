@@ -10,6 +10,7 @@ from modelo import (
 )
 
 
+# PARTE DO ROMULO - testes automatizados do protótipo
 class TestModeloProtoIA(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

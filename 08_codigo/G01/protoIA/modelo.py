@@ -12,6 +12,9 @@ from dados import ResultadoEleitoral, carregar_resultados
 MINIMO_ELEICOES = 8
 
 
+# ======================================================================
+# PARTE DO FELICIANO - estrutura das previsões e regressão linear
+# ======================================================================
 @dataclass(frozen=True)
 class ValidacaoCronologica:
     ano_treino_ate: int
@@ -70,6 +73,7 @@ def agrupar_por_eleicao(
     )
 
 
+# PARTE DO FELICIANO - criação das características e previsão da próxima eleição
 def criar_amostras(
     eleicoes: list[tuple[str, list[ResultadoEleitoral]]],
 ) -> tuple[list[list[float]], list[float], list[int]]:
@@ -116,6 +120,7 @@ def normalizar_percentagens(valores: list[float]) -> list[float]:
     return [valor / soma * 100.0 for valor in positivos]
 
 
+# PARTE DO ROMULO - validação cronológica e cálculo das métricas
 def validar_cronologicamente(
     eleicoes: list[tuple[str, list[ResultadoEleitoral]]],
 ) -> tuple[list[ValidacaoCronologica], float, float, float]:
@@ -208,6 +213,7 @@ def prever_proxima_eleicao(
     )
 
 
+# PARTE DO FELICIANO - previsão separada da participação e dos votos válidos
 def prever_participacao_e_votos(
     eleicoes: list[tuple[str, list[ResultadoEleitoral]]],
 ) -> tuple[float, int]:
@@ -226,6 +232,7 @@ def prever_participacao_e_votos(
     return round(participacao, 2), votos
 
 
+# PARTE DO ROMULO - ligação das etapas e apresentação dos resultados
 def calcular_previsao(resultados: list[ResultadoEleitoral]) -> ResultadoPrevisao:
     eleicoes = agrupar_por_eleicao(resultados)
     if len(eleicoes) < MINIMO_ELEICOES:
