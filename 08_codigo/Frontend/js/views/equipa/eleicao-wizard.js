@@ -1,6 +1,6 @@
 /* View · área da equipa, formulário "Criar/Editar eleição" em passos (wizard).
    Substitui o formulário de página única por um stepper moderno:
-   1 Identificação · 2 Calendário · 3 Regras · 4 Revisão e confirmação.
+   1 Identificação · 2 Candidatos · 3 Calendário · 4 Regras · 5 Revisão.
    Os dados vivem no controller (state.dados); a view só pinta. */
 (function () {
   "use strict";
@@ -20,9 +20,10 @@
 
   const STEPS = [
     { id: 1, titulo: "Identificação", texto: "Nome e descrição" },
-    { id: 2, titulo: "Calendário", texto: "Abertura e fecho" },
-    { id: 3, titulo: "Regras", texto: "Quórum e fecho" },
-    { id: 4, titulo: "Revisão", texto: "Confirmar dados" },
+    { id: 2, titulo: "Candidatos", texto: "Quem se candidata" },
+    { id: 3, titulo: "Calendário", texto: "Abertura e fecho" },
+    { id: 4, titulo: "Regras", texto: "Quórum e fecho" },
+    { id: 5, titulo: "Revisão", texto: "Confirmar dados" },
   ];
 
   // ===== Stepper: círculos ligados por uma linha, com visto nos concluídos =====
@@ -48,7 +49,7 @@
     erros[campo] ? `<p class="field-error">${TV.icon("circle-alert")} ${escapeHtml(erros[campo])}</p>` : "";
 
   // ===== Passo 1: Identificação =====
-  function step1(dados, erros) {
+  function stepIdentificacao(dados, erros) {
     return `
       <section class="wizard-step-content" data-step="1">
         <header class="wizard-step-head"><h2>Identificação</h2><p class="muted">O nome e a descrição que os eleitores vão ver.</p></header>
@@ -62,10 +63,15 @@
       </section>`;
   }
 
-  // ===== Passo 2: Calendário =====
-  function step2(dados, erros, editavel) {
+  // ===== Passo 2: Candidatos (lista em memória; gravada ao guardar) =====
+  function stepCandidatos(dados, editavel) {
+    return TV.teamView.candidatesStep(dados.candidatos || [], editavel);
+  }
+
+  // ===== Passo 3: Calendário =====
+  function stepCalendario(dados, erros, editavel) {
     return `
-      <section class="wizard-step-content" data-step="2">
+      <section class="wizard-step-content" data-step="3">
         <header class="wizard-step-head"><h2>Calendário</h2><p class="muted">Quando abre e quando fecha a votação da 1.ª volta.</p></header>
         <div class="builder-dates">
           <label class="field-label">Abre
@@ -85,13 +91,13 @@
       </section>`;
   }
 
-  // ===== Passo 3: Regras =====
-  function step3(dados, erros, e, editavel, next) {
+  // ===== Passo 4: Regras =====
+  function stepRegras(dados, erros, e, editavel, next) {
     return `
-      <section class="wizard-step-content" data-step="3">
+      <section class="wizard-step-content" data-step="4">
         <header class="wizard-step-head"><h2>Regras</h2><p class="muted">Validade do resultado e o que acontece à hora de fecho.</p></header>
         <div class="field-label">
-          <span id="quorum-label">Quórum mínimo <span class="field-optional">% dos eleitores habilitados que têm de votar · 0 = sem quórum</span></span>
+          <span id="quorum-label">Quórum mínimo <span class="field-optional">% dos eleitores registados que têm de votar · 0 = sem quórum</span></span>
           <div class="quorum-control">
             <input type="range" min="0" max="100" step="1" value="${dados.quorum}" data-quorum-range aria-labelledby="quorum-label">
             <input type="number" name="quorum" min="0" max="100" step="0.01" value="${dados.quorum}" aria-labelledby="quorum-label">
@@ -113,7 +119,7 @@
       </section>`;
   }
 
-  // ===== Passo 4: Revisão e confirmação (só de leitura) =====
+  // ===== Passo 5: Revisão e confirmação (só de leitura) =====
   function blocoResumo(titulo, valor, editarStep) {
     return `
       <div class="review-block">
@@ -122,32 +128,36 @@
       </div>`;
   }
 
-  function step4(dados, e) {
+  function stepRevisao(dados, e) {
     const inicio = dados.inicio ? dateTime(dados.inicio) : "—";
     const fim = dados.fim ? dateTime(dados.fim) : "—";
     const duracao = (dados.inicio && dados.fim) ? TV.format.duration?.(Date.parse(dados.fim) - Date.parse(dados.inicio)) || "" : "";
+    const candidatos = dados.candidatos || [];
     return `
-      <section class="wizard-step-content" data-step="4">
+      <section class="wizard-step-content" data-step="5">
         <header class="wizard-step-head"><h2>Revisão e confirmação</h2><p class="muted">Confira os dados antes de criar a eleição. Pode editar qualquer bloco.</p></header>
         <div class="review-grid">
           ${blocoResumo("Título", `<b>${escapeHtml(dados.titulo || "(sem título)")}</b>`, 1)}
           ${blocoResumo("Descrição", `<p>${escapeHtml(dados.descricao || "(sem descrição)")}</p>`, 1)}
-          ${blocoResumo("Período de votação", `<p><b>${inicio}</b> → <b>${fim}</b>${duracao ? `<br><small class="muted">${escapeHtml(duracao)}</small>` : ""}</p>`, 2)}
-          ${blocoResumo("Quórum", `<p>${Number(dados.quorum) > 0 ? `<b>${Number(dados.quorum)}%</b> dos eleitores` : "Sem quórum mínimo"}</p>`, 3)}
-          ${blocoResumo("Fecho", `<p>${dados.auto ? "Automático à hora de fecho" : "Manual pela equipa"}</p>`, 3)}
+          ${blocoResumo("Candidatos", candidatos.length
+            ? `<p><b>${candidatos.length}</b> ${candidatos.length === 1 ? "candidato" : "candidatos"}<br><small class="muted">${candidatos.map((c) => escapeHtml(c.nome)).join(", ")}</small></p>`
+            : "<p>Sem candidatos</p>", 2)}
+          ${blocoResumo("Período de votação", `<p><b>${inicio}</b> → <b>${fim}</b>${duracao ? `<br><small class="muted">${escapeHtml(duracao)}</small>` : ""}</p>`, 3)}
+          ${blocoResumo("Quórum", `<p>${Number(dados.quorum) > 0 ? `<b>${Number(dados.quorum)}%</b> dos eleitores` : "Sem quórum mínimo"}</p>`, 4)}
+          ${blocoResumo("Fecho", `<p>${dados.auto ? "Automático à hora de fecho" : "Manual pela equipa"}</p>`, 4)}
         </div>
         <p class="form-message" role="status"></p>
       </section>`;
   }
 
   // ===== Botões de navegação (fixos no fundo no telemóvel) =====
-  function navButtons(atual, editavel) {
+  function navButtons(atual, e) {
     const ultimo = atual === STEPS.length;
     return `
       <div class="wizard-nav${ultimo ? " is-last" : ""}">
         <button class="button button-light" type="button" data-nav="back"${atual === 1 ? " disabled" : ""}>${TV.icon("chevron-left")} Voltar</button>
         ${ultimo
-          ? `<button class="button button-primary" type="button" data-nav="submit">Criar eleição ${TV.icon("arrow-right")}</button>`
+          ? `<button class="button button-primary" type="button" data-nav="submit">${e ? "Guardar alterações" : "Criar eleição"} ${TV.icon("arrow-right")}</button>`
           : `<button class="button button-primary" type="button" data-nav="next">Seguinte ${TV.icon("arrow-right")}</button>`}
       </div>`;
   }
@@ -155,10 +165,12 @@
   // Formulário completo: stepper + passo atual + navegação
   function electionWizard(e, { editavel, next, state }) {
     const { atual, dados, erros } = state;
-    const conteudo = atual === 1 ? step1(dados, erros)
-      : atual === 2 ? step2(dados, erros, editavel)
-      : atual === 3 ? step3(dados, erros, e, editavel, next)
-      : step4(dados, e);
+    const conteudo =
+      atual === 1 ? stepIdentificacao(dados, erros)
+        : atual === 2 ? stepCandidatos(dados, editavel)
+        : atual === 3 ? stepCalendario(dados, erros, editavel)
+        : atual === 4 ? stepRegras(dados, erros, e, editavel, next)
+        : stepRevisao(dados, e);
     return `
       ${head("GESTÃO ELEITORAL", e ? "Editar eleição" : "Criar eleição", "")}
       <form class="wizard" data-election-form novalidate>
@@ -166,9 +178,8 @@
           ${stepper(atual)}
           ${conteudo}
         </div>
-        ${navButtons(atual, editavel)}
-      </form>
-      ${e ? '<div data-candidates-card></div><div data-voters-card></div><div data-rounds-card></div>' : ""}`;
+        ${navButtons(atual, e)}
+      </form>`;
   }
 
   Object.assign((TV.teamView = TV.teamView || {}), { electionWizard });

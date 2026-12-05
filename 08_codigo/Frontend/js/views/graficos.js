@@ -146,7 +146,7 @@
   const roundSummary = (r) =>
     `<p class="muted round-summary">${[
       `Brancos: ${number(r.brancos)} (${percent(r.percentagem_brancos)})`,
-      `Participação ${percent(r.participacao)} · ${number(r.votantes)} de ${number(r.habilitados)}`,
+      `Participação ${percent(r.participacao)} · ${number(r.votantes)} de ${number(r.eleitores)}`,
       r.quorum ? `Quórum de ${percent(r.quorum)}: <b>${r.quorum_atingido ? "atingido" : "não atingido"}</b>` : "",
       r.invalidos ? `<b>${number(r.invalidos)} voto(s) com selo inválido excluído(s)</b>` : "",
       r.apurada ? "Apuramento final" : "Contagem provisória",

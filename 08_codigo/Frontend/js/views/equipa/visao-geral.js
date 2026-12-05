@@ -17,6 +17,21 @@
       ${extra}
     </article>`;
 
+  const overviewElection = (e) => {
+    const candidatos = (e.candidatos || []).filter((c) => c.ativo).length;
+    return `
+      <div class="election-row${e.estado === "em_curso" ? "" : " is-muted"}">
+        <span class="round-mark">${TV.icon("vote")}</span>
+        <div>
+          ${stateBadge(e.estado)}
+          <h3>${escapeHtml(e.titulo)}</h3>
+          <small>${escapeHtml(e.periodo)} · ${number(candidatos)} candidatos ativos</small>
+        </div>
+        <div class="turnout"><b>${number(candidatos)}</b><small>candidatos</small></div>
+        <button class="button button-outline" type="button" data-overview-edit="${e.id}">${e.estado === "rascunho" ? "Configurar" : "Gerir"}</button>
+      </div>`;
+  };
+
   // d = { eleicao, lista, stats, resultados, serie, ultimaHora, emCurso, encerradas, rondaAtual, restante }
   function overview(d) {
     const { eleicao, lista, stats, resultados, serie, ultimaHora, emCurso, encerradas, rondaAtual, restante } = d;
@@ -27,7 +42,7 @@
         ${metricCard(
       "PARTICIPAÇÃO",
       s ? percent(s.participacao) : "",
-      s ? `${number(s.votantes)} <small style="font-size:12px">/ ${number(s.habilitados)}</small>` : "—",
+      s ? `${number(s.votantes)} <small style="font-size:12px">/ ${number(s.eleitores)}</small>` : "—",
       `<div class="bar"><i style="width:${s ? Math.min(100, s.participacao) : 0}%"></i></div>`
     )}
         ${metricCard(
@@ -49,6 +64,12 @@
       `<span>${number(encerradas)} encerradas · ${number(lista.length - emCurso - encerradas)} em preparação</span>`
     )}
       </div>
+      <article class="dash-card overview-elections">
+        ${cardHead("GESTÃO ELEITORAL", `Eleições criadas · ${number(lista.length)}`)}
+        ${lista.length
+        ? `<div class="election-rows">${lista.map(overviewElection).join("")}</div>`
+        : ui.empty("Ainda não existem eleições", "As eleições criadas vão aparecer aqui.")}
+      </article>
       <div class="overview-grid grid-cols-1 xl:grid-cols-[1.6fr_1fr]">
         <article class="dash-card">
           ${cardHead("PARTICIPAÇÃO", "Votos ao longo do tempo", eleicao ? `<span class="model-tag">${escapeHtml(eleicao.titulo)}</span>` : "")}

@@ -68,7 +68,7 @@
           <span class="results-count ${r.apurada ? "is-final" : ""}">${TV.icon(r.apurada ? "shield-check" : "clipboard-list")} ${r.apurada ? "Apuramento final" : "Contagem provisória"}</span>
         </div>
         <div class="results-figures">
-          ${numero("Participação", percent(r.participacao), `${number(r.votantes)} de ${plural(r.habilitados, "eleitor", "eleitores")}`)}
+          ${numero("Participação", percent(r.participacao), `${number(r.votantes)} de ${plural(r.eleitores, "eleitor", "eleitores")}`)}
           ${numero("Votos válidos", number(total), r.votantes ? `${percent((total / r.votantes) * 100)} dos votantes` : "em candidaturas")}
           ${numero("Votos em branco", number(r.brancos), percent(r.percentagem_brancos))}
           ${quorum}
@@ -125,7 +125,7 @@
         ? `<div class="results-figures is-three">
               ${numero("Participação até agora", percent(aoVivo.participacao), "atualizada em tempo real")}
               ${numero("Votos registados", number(aoVivo.votos), "boletins entregues")}
-              ${numero("Eleitores", number(aoVivo.eleitores), "habilitados a votar")}
+              ${numero("Eleitores", number(aoVivo.eleitores), "registados a votar")}
             </div>
             ${barraParticipacao(aoVivo.participacao, 0)}`
         : ""}
