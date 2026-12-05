@@ -108,24 +108,23 @@ O **esquema da base de dados** não é duplicado aqui: é montado diretamente de
 - Windows 10/11 com **WSL 2** (`wsl --install` numa consola de administrador + reiniciar)
 - **Docker Desktop** (testado com Docker Engine 29.8 / Compose v5.5)
 - Portas livres no anfitrião: `8080` (HTTP, redireciona para HTTPS) e `8443` (HTTPS). Opcional:
-  `15432`, `15433`, `5050` (modo debug)
+  `15432`, `15433`, `5050`, `16379` (modo debug)
 
 ## 4. Arranque rápido e `.env`
 
-Num PC acabado de clonar não é preciso configurar nada:
+Antes do primeiro arranque, copie `.env.example` para `.env` e defina passwords únicas e fortes
+para PostgreSQL, aplicação, replicação e Redis. O Compose recusa passwords vazias.
 
 ```powershell
 cd 08_codigo\Infraestrutura
+Copy-Item .env.example .env
 docker compose up -d --build --wait
 ```
 
 Abra `https://127.0.0.1:8443` e aceite o aviso do certificado (ver secção 5).
-As portas são fixas e iguais em todos os PCs (`8080`, `8443`; debug `15432`, `15433`, `5050`).
-Sem `.env`, o compose usa os valores locais do `.env.example`. Um `.env` (copiado do
-exemplo) só serve para usar passwords próprias ou abrir o site à rede.
-
-> Se mudar as passwords **depois** de a BD ter sido criada, os volumes antigos continuam com as
-> passwords antigas: apague-os com `docker compose down -v` (perde os dados) e volte a arrancar.
+As portas são fixas e iguais em todos os PCs (`8080`, `8443`; debug `15432`, `15433`, `5050`, `16379`).
+Não apague os volumes para rodar credenciais:
+altere as passwords dos papéis PostgreSQL de forma coordenada e reinicie os serviços dependentes.
 
 | Variável | Uso |
 |---|---|
@@ -135,10 +134,11 @@ exemplo) só serve para usar passwords próprias ou abrir o site à rede.
 | `REDIS_PASSWORD` | autenticação do Redis |
 | `JWT_SECRET` | segredo dos tokens; vazio = gerado ao acaso no volume `segredos` (recomendado) |
 | `NGINX_BIND_ADDRESS` | endereço onde o Nginx escuta (por defeito `127.0.0.1`; portas fixas `8080` e `8443`) |
+| `REGISTO_RESTRITO` | `true` por omissão; só números na lista oficial podem criar conta |
 | `DB_WRITE_HOST`, `DB_READ_HOST`, `DB_*_NODE_ROLE`, `DB_*_UPSTREAM` | só para o failover manual (secção 8) |
 
-Os valores do `.env.example` servem só para desenvolvimento local; numa demonstração aberta à
-rede (`NGINX_BIND_ADDRESS=0.0.0.0`) mude-os no `.env` para valores fortes.
+O binding de rede é opcional: só defina `NGINX_BIND_ADDRESS=0.0.0.0` se precisar de acesso
+a partir de outros dispositivos, e mantenha passwords fortes no `.env`.
 
 ## 5. HTTPS local
 

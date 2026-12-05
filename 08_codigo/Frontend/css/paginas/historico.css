@@ -183,6 +183,127 @@
     transform: translateX(4px);
 }
 
+/* ===== Histórico sintético: bloco separado para não confundir com eleições reais ===== */
+.history-demo {
+    margin-top: var(--space-16);
+    padding-top: var(--space-8);
+    border-top: 1px solid var(--color-rule-strong);
+}
+
+.history-demo-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+}
+
+.history-demo-heading .eyebrow {
+    margin: 0 0 var(--space-2);
+    color: var(--color-warning);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    letter-spacing: var(--tracking-eyebrow);
+}
+
+.history-demo-heading h2 {
+    margin: 0;
+    color: var(--color-heading);
+    font-family: var(--font-heading);
+    font-size: clamp(1.5rem, 2.6vw, 2rem);
+}
+
+.history-demo-badge {
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--color-warning);
+    color: var(--color-warning);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+}
+
+.history-demo-notice {
+    margin: var(--space-4) 0 0;
+    padding: var(--space-4);
+    border-left: 3px solid var(--color-warning);
+    background: var(--color-warning-soft);
+    color: var(--color-text-secondary);
+    font-size: var(--text-sm);
+    line-height: 1.6;
+}
+
+.history-demo-list {
+    display: grid;
+    margin-top: var(--space-4);
+}
+
+.history-demo-period {
+    display: grid;
+    grid-template-columns: 120px minmax(0, 1fr);
+    gap: var(--gutter);
+    padding: var(--space-7) 0;
+    border-bottom: 1px solid var(--color-rule);
+}
+
+.history-demo-year b {
+    color: var(--color-heading);
+    font-family: var(--font-heading);
+    font-size: clamp(2rem, 3.5vw, 2.75rem);
+    font-variant-numeric: lining-nums tabular-nums;
+}
+
+.history-demo-body {
+    min-width: 0;
+}
+
+.history-demo-body h3 {
+    margin: 0 0 var(--space-2);
+    color: var(--color-heading);
+    font-family: var(--font-heading);
+    font-size: var(--text-xl);
+}
+
+.history-demo-body>p {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+}
+
+.history-demo-results {
+    display: grid;
+    gap: var(--space-3);
+    max-width: 640px;
+    margin: var(--space-5) 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.history-demo-results li {
+    display: grid;
+    grid-template-columns: 90px minmax(60px, 1fr) minmax(110px, auto);
+    align-items: center;
+    gap: var(--space-3);
+    color: var(--color-text-secondary);
+    font-size: var(--text-sm);
+}
+
+.history-demo-result-bar {
+    height: 8px;
+    overflow: hidden;
+    background: var(--color-surface-sunken);
+}
+
+.history-demo-result-bar i {
+    display: block;
+    height: 100%;
+    background: var(--color-brand-fill);
+}
+
+.history-demo-results li>b {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
 /* ===== Ecrãs pequenos ===== */
 @media (max-width: 700px) {
     .history-stats {
@@ -193,6 +314,17 @@
         grid-template-columns: 1fr;
         gap: var(--space-3);
         padding: var(--space-8) 0;
+    }
+
+    .history-demo-period {
+        grid-template-columns: 1fr;
+        gap: var(--space-2);
+    }
+
+    .history-demo-results li {
+        grid-template-columns: 70px minmax(40px, 1fr) minmax(92px, auto);
+        gap: var(--space-2);
+        font-size: var(--text-xs);
     }
 
     .history-year b {

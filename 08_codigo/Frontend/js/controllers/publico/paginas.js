@@ -67,14 +67,59 @@ document.addEventListener("DOMContentLoaded", () => {
           return;
         }
         // Um cartão por lista (campo "partido" da API)
-        const listas = new Map();
+        const grupos = new Map();
         lista.forEach((c) => {
           const nome = c.partido || c.nome;
-          if (!listas.has(nome)) listas.set(nome, []);
-          listas.get(nome).push(c);
+          if (!grupos.has(nome)) grupos.set(nome, []);
+          grupos.get(nome).push(c);
         });
-        grid.innerHTML = [...listas].map(([nome, membros]) => view.listCard(nome, membros)).join("");
-        grid.insertAdjacentHTML("beforebegin", view.listsSummary(dados.eleicao, listas.size));
+        const listas = [...grupos].map(([nome, membros]) => ({ nome, membros }));
+        grid.innerHTML = listas.map((lista) => view.listCard(lista.nome, lista.membros)).join("");
+        grid.insertAdjacentHTML("beforebegin", view.listsSummary(dados.eleicao, listas.length));
+        const comparador = document.querySelector("[data-list-comparison]");
+        const formularioComparacao = document.querySelector("[data-list-comparison-form]");
+        const primeiraLista = document.querySelector("[data-compare-first]");
+        const segundaLista = document.querySelector("[data-compare-second]");
+        const resultadoComparacao = document.querySelector("[data-compare-result]");
+        if (comparador && formularioComparacao && primeiraLista && segundaLista && resultadoComparacao) {
+          comparador.hidden = listas.length < 2;
+          if (listas.length >= 2) {
+            [primeiraLista, segundaLista].forEach((seletor) => {
+              listas.forEach((lista, indice) => {
+                const opcao = document.createElement("option");
+                opcao.value = String(indice);
+                opcao.textContent = lista.nome;
+                seletor.append(opcao);
+              });
+            });
+            formularioComparacao.addEventListener("submit", (evento) => {
+              evento.preventDefault();
+              const indicePrimeira = Number(primeiraLista.value);
+              const indiceSegunda = Number(segundaLista.value);
+              if (
+                !Number.isInteger(indicePrimeira) ||
+                !Number.isInteger(indiceSegunda) ||
+                indicePrimeira < 0 ||
+                indiceSegunda < 0 ||
+                indicePrimeira >= listas.length ||
+                indiceSegunda >= listas.length
+              ) {
+                resultadoComparacao.innerHTML =
+                  '<p class="form-message" role="alert">Selecione duas listas válidas.</p>';
+                return;
+              }
+              if (indicePrimeira === indiceSegunda) {
+                resultadoComparacao.innerHTML =
+                  '<p class="form-message" role="alert">Escolha duas listas diferentes para comparar.</p>';
+                return;
+              }
+              resultadoComparacao.innerHTML = view.listComparison(
+                listas[indicePrimeira],
+                listas[indiceSegunda]
+              );
+            });
+          }
+        }
         const lead = document.querySelector("[data-listas-lead]");
         if (lead) lead.textContent = `Listas candidatas a ${dados.eleicao.titulo}: quem são e o que propõem.`;
         const notice = grid.parentElement.querySelector(".notice");
@@ -166,4 +211,15 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
   }
+
+  const historyDemo = document.querySelector("[data-history-demo]");
+  if (historyDemo) {
+    ui.mount(historyDemo, async () => {
+      const lista = await api.publico.historicoDemonstracao();
+      historyDemo.innerHTML = lista.length
+        ? lista.map(view.historyDemoPeriod).join("")
+        : ui.empty("Sem registos de demonstração", "Os exemplos sintéticos ainda não estão disponíveis.");
+    });
+  }
+
 });

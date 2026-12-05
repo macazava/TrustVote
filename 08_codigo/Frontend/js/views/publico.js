@@ -20,9 +20,32 @@
 
   // ===== Listas: um cartão por lista, com candidatos e propostas =====
   // Os membros só aparecem quando acrescentam algo ao título (lista com nome próprio ou vários candidatos)
+  const propostasAcademicasAdicionais = {
+    "Lista A": [
+      "Tutoria entre estudantes para apoiar unidades curriculares com maior dificuldade.",
+      "Grupos de estudo orientados antes das épocas de avaliação.",
+    ],
+    "Lista B": [
+      "Empréstimo de calculadoras e material técnico para aulas práticas.",
+      "Repositório de apontamentos partilhados com autorização dos respetivos autores.",
+    ],
+    "Lista C": [
+      "Programa de mentoria académica para estudantes do primeiro ano.",
+      "Sessões de métodos de estudo, organização do tempo e preparação para avaliações.",
+    ],
+  };
+
+  const propostasDaLista = (nome, membros) => [
+    ...membros
+      .map((c) => c.descricao)
+      .filter((descricao) => typeof descricao === "string" && descricao.trim())
+      .map((descricao) => descricao.trim()),
+    ...(propostasAcademicasAdicionais[nome] || []),
+  ];
+
   const listCard = (nome, membros) => {
     const ehLista = nome.startsWith("Lista ");
-    const propostas = membros.map((c) => c.descricao).filter(Boolean);
+    const propostas = propostasDaLista(nome, membros);
     const mostrarMembros = membros.length > 1 || membros[0].nome !== nome;
     return `
       <article class="list-card">
@@ -40,6 +63,33 @@
         ? `<details class="list-proposals"><summary><span>Ver ${propostas.length === 1 ? "proposta" : `propostas (${propostas.length})`}</span>${TV.icon("arrow-right")}</summary><ul class="candidate-proposals">${propostas.map((p) => `<li>${TV.icon("check")}<span>${escapeHtml(p)}</span></li>`).join("")}</ul></details>`
         : '<p class="list-empty">Ainda sem propostas publicadas.</p>'}
       </article>`;
+  };
+
+  const listComparison = (primeira, segunda) => {
+    const cartaoComparacao = (lista) => {
+      const candidatos = lista.membros.length
+        ? `<ul>${lista.membros.map((c) => `<li>${escapeHtml(c.nome)}</li>`).join("")}</ul>`
+        : '<p class="list-comparison-empty">Sem candidatos publicados.</p>';
+      const propostas = propostasDaLista(lista.nome, lista.membros)
+        .map((descricao) => `<li>${escapeHtml(descricao.trim())}</li>`);
+      const propostasHtml = propostas.length ? `<ul>${propostas.join("")}</ul>` : "";
+
+      return `
+        <article class="list-comparison-card">
+          <h3>${escapeHtml(lista.nome)}</h3>
+          <h4>Candidatos</h4>
+          ${candidatos}
+          <h4>Propostas</h4>
+          ${propostasHtml || '<p class="list-comparison-empty">Ainda sem propostas publicadas.</p>'}
+        </article>`;
+    };
+
+    return `
+      <div class="list-comparison-columns">
+        ${cartaoComparacao(primeira)}
+        ${cartaoComparacao(segunda)}
+      </div>
+      <p class="list-comparison-note">A plataforma não classifica nem recomenda propostas.</p>`;
   };
 
   // Resumo por cima das listas: a eleição, quantas listas há e o que fazer a seguir
@@ -101,6 +151,27 @@
       </div>
     </article>`;
 
+  const historyDemoPeriod = (e) => `
+    <article class="history-demo-period">
+      <div class="history-demo-year"><b>${number(e.ano)}</b></div>
+      <div class="history-demo-body">
+        <h3>Eleição académica demonstrativa</h3>
+        <p>Participação fictícia: <b>${percent(e.participacao_pct)}</b> · votos válidos: <b>${number(e.votos_validos)}</b></p>
+        <ul class="history-demo-results" aria-label="Votos fictícios por lista">
+          ${e.listas.map((lista) => {
+            const percentagem = e.votos_validos > 0 ? (lista.votos / e.votos_validos) * 100 : 0;
+            return `<li>
+              <span>${escapeHtml(lista.nome)}</span>
+              <span class="history-demo-result-bar" role="img" aria-label="${escapeHtml(`${number(lista.votos)} votos, ${percent(percentagem)}`)}">
+                <i style="width:${Math.max(0, Math.min(100, percentagem))}%"></i>
+              </span>
+              <b>${number(lista.votos)} · ${percent(percentagem)}</b>
+            </li>`;
+          }).join("")}
+        </ul>
+      </div>
+    </article>`;
+
   // Totais no topo da página: quantas eleições, quantos votos e a participação média
   const historyStats = (lista) => {
     const votos = lista.reduce((t, e) => t + (e.votos || 0), 0);
@@ -135,5 +206,5 @@
       <a class="button button-primary" href="login.html?area=eleitor">Iniciar sessão ${TV.icon("arrow-right")}</a>
     </article>`;
 
-  TV.publicView = { notices, historyPeriod, historyStats, nextElection, lastCount, listCard, listsSummary, loginForResults };
+  TV.publicView = { notices, historyPeriod, historyDemoPeriod, historyStats, nextElection, lastCount, listCard, listComparison, listsSummary, loginForResults };
 })();

@@ -1,7 +1,7 @@
 """Regras de negócio da lista oficial de estudantes.
 
 Com a variável de ambiente REGISTO_RESTRITO=true, só os números desta lista
-podem criar conta. Por omissão o registo é aberto, como até aqui.
+podem criar conta. O registo é restrito por omissão.
 """
 
 import os
@@ -20,7 +20,7 @@ from app.schemas.estudante_inscrito import (
     ListaInscritos,
 )
 
-REGISTO_RESTRITO = os.getenv("REGISTO_RESTRITO", "false").strip().lower() in (
+REGISTO_RESTRITO = os.getenv("REGISTO_RESTRITO", "true").strip().lower() in (
     "1",
     "true",
     "sim",

@@ -29,10 +29,10 @@ def _criar_env_backend() -> None:
 
     A API local escreve na mesma BD: tem de selar os votos com o mesmo segredo.
     Sem JWT_SECRET próprio no Infraestrutura/.env, os segredos vêm do volume do Docker.
+    Sempre sincroniza os segredos da infraestrutura; o ficheiro existente pode
+    ter sido criado com valores antigos antes de o .env ser alterado.
     """
     env_backend = PASTA_BACKEND / ".env"
-    if env_backend.exists():
-        return
     env_infra = PASTA_CODIGO / "Infraestrutura" / ".env"
     infra = (
         dict(
@@ -44,7 +44,20 @@ def _criar_env_backend() -> None:
         else {}
     )
     jwt = infra.get("JWT_SECRET", "").strip()
-    copiar = {"DATABASE_PASSWORD": infra.get("TRUSTVOTE_DB_PASSWORD", "") or "1234"}
+    password_bd = infra.get("TRUSTVOTE_DB_PASSWORD", "").strip()
+    password_redis = infra.get("REDIS_PASSWORD", "").strip()
+    if not password_bd or not password_redis:
+        raise RuntimeError(
+            "Defina TRUSTVOTE_DB_PASSWORD e REDIS_PASSWORD em Infraestrutura/.env "
+            "antes de iniciar a API local."
+        )
+    copiar = {
+        "DATABASE_PASSWORD": password_bd,
+        "REDIS_PASSWORD": password_redis,
+        "REDIS_HOST": "127.0.0.1",
+        "REDIS_PORT": "16379",
+        "REGISTO_RESTRITO": "true",
+    }
     if jwt and jwt != "trustvote-segredo-local-desenvolvimento":
         copiar["JWT_SECRET"] = jwt
     else:
@@ -190,7 +203,8 @@ app.include_router(previsao_routers)
 def health() -> JSONResponse:
     """Healthcheck da infraestrutura: devolve 503 sem acesso à base de dados.
 
-    O Redis é só informativo: sem ele a votação continua a funcionar.
+    O estado do Redis é informativo; as operações de autenticação falham com 503
+    enquanto ele estiver indisponível.
     """
     try:
         with engine.connect() as ligacao:

@@ -1,0 +1,25 @@
+eleicao_id,ano,lista,votos_lista,votos_validos,participacao_pct,origem,fonte
+1,2021,Lista A,420,1000,48.00,sintetico,Conjunto sintetico da demonstracao do Backend
+1,2021,Lista B,350,1000,48.00,sintetico,Conjunto sintetico da demonstracao do Backend
+1,2021,Lista C,230,1000,48.00,sintetico,Conjunto sintetico da demonstracao do Backend
+2,2022,Lista A,395,1100,51.50,sintetico,Conjunto sintetico da demonstracao do Backend
+2,2022,Lista B,420,1100,51.50,sintetico,Conjunto sintetico da demonstracao do Backend
+2,2022,Lista C,285,1100,51.50,sintetico,Conjunto sintetico da demonstracao do Backend
+3,2023,Lista A,390,1200,55.00,sintetico,Conjunto sintetico da demonstracao do Backend
+3,2023,Lista B,370,1200,55.00,sintetico,Conjunto sintetico da demonstracao do Backend
+3,2023,Lista C,440,1200,55.00,sintetico,Conjunto sintetico da demonstracao do Backend
+4,2024,Lista A,450,1260,57.00,sintetico,Conjunto sintetico da demonstracao do Backend
+4,2024,Lista B,430,1260,57.00,sintetico,Conjunto sintetico da demonstracao do Backend
+4,2024,Lista C,380,1260,57.00,sintetico,Conjunto sintetico da demonstracao do Backend
+5,2025,Lista A,430,1350,60.00,sintetico,Conjunto sintetico da demonstracao do Backend
+5,2025,Lista B,500,1350,60.00,sintetico,Conjunto sintetico da demonstracao do Backend
+5,2025,Lista C,420,1350,60.00,sintetico,Conjunto sintetico da demonstracao do Backend
+6,2026,Lista A,450,1400,62.00,sintetico,Conjunto sintetico da demonstracao do Backend
+6,2026,Lista B,430,1400,62.00,sintetico,Conjunto sintetico da demonstracao do Backend
+6,2026,Lista C,520,1400,62.00,sintetico,Conjunto sintetico da demonstracao do Backend
+7,2027,Lista A,520,1450,64.00,sintetico,Conjunto sintetico da demonstracao do Backend
+7,2027,Lista B,500,1450,64.00,sintetico,Conjunto sintetico da demonstracao do Backend
+7,2027,Lista C,430,1450,64.00,sintetico,Conjunto sintetico da demonstracao do Backend
+8,2028,Lista A,480,1500,66.00,sintetico,Conjunto sintetico da demonstracao do Backend
+8,2028,Lista B,600,1500,66.00,sintetico,Conjunto sintetico da demonstracao do Backend
+8,2028,Lista C,420,1500,66.00,sintetico,Conjunto sintetico da demonstracao do Backend

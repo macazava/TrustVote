@@ -27,16 +27,40 @@ duas instâncias de aplicação definidas na infraestrutura Docker
 | Voto | Transação única em `participacao` + `voto`, um voto por volta, **voto em branco**, recibo verificável |
 | Integridade | Cada voto leva um **selo HMAC-SHA256**; um voto alterado ou inserido fora da API não conta. `GET /eleicoes/{id}/integridade` compara também a urna com as participações |
 | Apuramento | Ao encerrar uma volta, a contagem é gravada em `resultado` e a volta passa a `apurada`; com **quórum** configurável por eleição |
+| Previsão experimental | `GET /ia/previsao-proxima` (administradores): só gera estimativas com pelo menos **5 eleições encerradas com resultados** |
 | Tarefas automáticas | [`app/tarefas.py`](app/tarefas.py): inicia eleições agendadas, abre a 2.ª volta e fecha/apura as voltas na hora de fim |
 | Tarefas automáticas | [`app/tarefas.py`](app/tarefas.py): cada instância da API abre, encerra e apura as voltas à hora marcada; um advisory lock garante que só uma o faz de cada vez |
 | Auditoria (RF11) | Todas as ações da equipa, logins e alterações de conta ficam em `auditoria`, numa **cadeia de hashes** verificável. Os votos nunca passam pela auditoria |
 | Contas | Mudança de palavra-passe, reposição pelo administrador, **logout real** (token revogado no Redis) e limite de tentativas de login |
-| Registo | Aberto por omissão; com `REGISTO_RESTRITO=true`, só os números da **lista oficial de inscritos** |
+| Registo | Restrito por omissão; só os números da **lista oficial de inscritos** podem criar conta |
 | Autorização | Dependências `utilizador_atual` (401) e `exigir_administrador` (403) |
 | Base de dados | Ligação ao PostgreSQL via SQLAlchemy; esquema aplicado pelos scripts SQL canónicos; leituras públicas na réplica |
 | Erros | Exceções de negócio traduzidas automaticamente em `400` / `403` / `404` / `409` / `429` |
 | Healthcheck | `GET /health` — devolve `503` sem acesso à BD; usado pelo Compose |
 | Failover | `DATABASE_HOST` aceita vários nós e usa o que aceita escritas; BD indisponível dá `503` |
+
+O mínimo de cinco eleições é apenas um limite para permitir uma análise exploratória,
+não uma garantia de fiabilidade. A previsão continua marcada como experimental; cada
+resultado histórico deve ser confirmado em fontes oficiais. A aplicação conta eleições
+encerradas com resultados, mas não regista nem valida automaticamente a proveniência
+oficial desses resultados.
+Os testes do limite podem ser executados a partir de `Backend` com
+`python -m unittest discover -s app/testes -v`.
+
+A rota administrativa `GET /ia/previsao-demonstracao` usa apenas a tabela isolada
+`ia_demo_resultado`. O conjunto fictício local pode ser carregado manualmente com
+`testes/fixtures/previsao_demo.sql`; é identificado na resposta e na interface como
+sintético e nunca entra no histórico de eleições/votos. A página pública tem uma
+secção separada de demonstração para 2021–2024, obtida por
+`GET /publico/historico-demonstracao`; esses registos não são contabilizados nas
+estatísticas do histórico real. Os resultados exemplificativos distribuem as
+vitórias pelas Listas A, B e C ao longo dos anos, sem deixar de ser dados fictícios.
+A área da equipa apresenta a evolução anual dessas listas, explica a margem
+exploratória e permite consultar cada teste cronológico com a estimativa e a
+referência fictícia usadas na comparação. A página pública
+`../Frontend/pages/demonstracao-ia.html` permite explorar os mesmos dados sem iniciar
+sessão e sem acesso a operações administrativas, através de
+`GET /publico/ia-demonstracao`.
 
 ---
 
@@ -92,7 +116,7 @@ Cada domínio atravessa quatro camadas, sempre pela mesma ordem:
 Componentes transversais:
 
 - [`app/database.py`](app/database.py) — ligação ao PostgreSQL (escrita e réplica de leitura) e sessão por pedido.
-- [`app/cache.py`](app/cache.py) — Redis: tokens revogados, tentativas de login e fila de apuramento. Sem Redis, a API continua a funcionar (e deixa de o tentar até ele voltar).
+- [`app/cache.py`](app/cache.py) — Redis: tokens revogados, tentativas de login e fila de apuramento. Se Redis estiver indisponível, as operações de autenticação respondem `503` até à recuperação.
 - [`app/tarefas.py`](app/tarefas.py) — tarefas automáticas, em segundo plano em cada instância da API.
 - [`app/erros.py`](app/erros.py) — exceções de negócio e a sua tradução para HTTP.
 - [`app/security/`](app/security) — tokens JWT, selo dos votos e dependências de autorização (incluindo o `Auditor`).
@@ -154,10 +178,10 @@ A API lê a configuração de um ficheiro `.env` na pasta `Backend` (copia o
 | `JWT_MINUTOS_VALIDADE` | `60` | Validade dos tokens, em minutos |
 | `VOTO_HMAC_SECRET` | derivado do `JWT_SECRET` ou gerado em `SEGREDOS_DIR` | Segredo do selo dos votos. **Não mudar depois de haver votos** |
 | `SEGREDOS_DIR` | `/segredos` | Pasta onde a API gera os segredos que faltam (no Docker, o volume `segredos`) |
-| `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD` | *(desligado)* | Logout imediato e limite de tentativas de login (um Redis só) |
+| `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD` | Redis local em `127.0.0.1:16379` | Necessário para verificar tokens revogados e limitar tentativas; se faltar ou cair, autenticação responde `503` |
 | `REDIS_SENTINELS`, `REDIS_GRUPO` | *(desligado)*, `trustvote` | Em vez de `REDIS_HOST`: lista `IP:porta` dos Sentinels, que indicam o Redis principal e seguem o failover (é o que o Docker usa) |
 | `LOGIN_TENTATIVAS`, `LOGIN_JANELA_SEGUNDOS` | `5`, `900` | Falhas seguidas até bloquear o email, e por quanto tempo |
-| `REGISTO_RESTRITO` | `false` | `true` = só a lista oficial de inscritos pode criar conta |
+| `REGISTO_RESTRITO` | `true` | `true` = só a lista oficial de inscritos pode criar conta |
 | `TAREFAS_INTERVALO` | `30` | Segundos entre ciclos das tarefas automáticas; `0` desliga |
 | `APURAMENTO` | `imediato` | `imediato` = a volta é apurada no pedido que a encerra (é o que o Docker usa). `worker` = só fecha a votação e o apuramento é feito depois pelas tarefas automáticas |
 | `CORS_ORIGINS` | `https://127.0.0.1:8443` e `https://localhost:8443` (o nginx) | Origens autorizadas a chamar a API, separadas por vírgula |
@@ -170,6 +194,9 @@ DATABASE_PORT=15432
 DATABASE_NAME=trustvote
 DATABASE_USER=trustvote
 DATABASE_PASSWORD=<a mesma de TRUSTVOTE_DB_PASSWORD>
+REDIS_HOST=127.0.0.1
+REDIS_PORT=16379
+REDIS_PASSWORD=<a mesma de REDIS_PASSWORD>
 JWT_SECRET=<o segredo da API do Docker>
 VOTO_HMAC_SECRET=<o segredo do selo da API do Docker>
 ```
@@ -283,6 +310,8 @@ o código antigo que tem em memória depois de editares um ficheiro.
 | `POST` | `/auth/login` | Devolve um token de acesso → `200` · `401` se as credenciais estão erradas · `429` depois de 5 falhas seguidas |
 | `GET` | `/publico/resumo` | Eleição em destaque, participação e candidaturas (sem votos por candidato) — lido na réplica |
 | `GET` | `/publico/historico` | Eleições encerradas, com datas, participação e hora do apuramento — lido na réplica |
+| `GET` | `/publico/historico-demonstracao` | Registos sintéticos de 2021–2024, separados do histórico real |
+| `GET` | `/publico/ia-demonstracao` | Estimativa, série histórica e validação — só dados sintéticos, sem autenticação |
 | `GET` | `/publico/configuracao` | Regras reais da plataforma: duração da sessão, limite de tentativas de login e modo de apuramento |
 
 `POST /auth/register`:
