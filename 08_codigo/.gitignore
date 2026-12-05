@@ -19,7 +19,6 @@ node_modules/
 Infraestrutura/backups/
 
 # Editores e sistema operativo
-.trae-html-share-packages/
 .idea/
 .vscode/
 *.iml
