@@ -134,7 +134,7 @@ altere as passwords dos papéis PostgreSQL de forma coordenada e reinicie os ser
 | `REDIS_PASSWORD` | autenticação do Redis |
 | `JWT_SECRET` | segredo dos tokens; vazio = gerado ao acaso no volume `segredos` (recomendado) |
 | `NGINX_BIND_ADDRESS` | endereço onde o Nginx escuta (por defeito `127.0.0.1`; portas fixas `8080` e `8443`) |
-| `REGISTO_RESTRITO` | `true` por omissão; só números na lista oficial podem criar conta |
+| `REGISTO_RESTRITO` | `false` por omissão; com `true`, só números na lista oficial podem criar conta |
 | `DB_WRITE_HOST`, `DB_READ_HOST`, `DB_*_NODE_ROLE`, `DB_*_UPSTREAM` | só para o failover manual (secção 8) |
 
 O binding de rede é opcional: só defina `NGINX_BIND_ADDRESS=0.0.0.0` se precisar de acesso

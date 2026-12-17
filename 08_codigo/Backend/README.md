@@ -32,7 +32,7 @@ duas instâncias de aplicação definidas na infraestrutura Docker
 | Tarefas automáticas | [`app/tarefas.py`](app/tarefas.py): cada instância da API abre, encerra e apura as voltas à hora marcada; um advisory lock garante que só uma o faz de cada vez |
 | Auditoria (RF11) | Todas as ações da equipa, logins e alterações de conta ficam em `auditoria`, numa **cadeia de hashes** verificável. Os votos nunca passam pela auditoria |
 | Contas | Mudança de palavra-passe, reposição pelo administrador, **logout real** (token revogado no Redis) e limite de tentativas de login |
-| Registo | Restrito por omissão; só os números da **lista oficial de inscritos** podem criar conta |
+| Registo | Aberto por omissão; com `REGISTO_RESTRITO=true`, só os números da **lista oficial de inscritos** podem criar conta |
 | Autorização | Dependências `utilizador_atual` (401) e `exigir_administrador` (403) |
 | Base de dados | Ligação ao PostgreSQL via SQLAlchemy; esquema aplicado pelos scripts SQL canónicos; leituras públicas na réplica |
 | Erros | Exceções de negócio traduzidas automaticamente em `400` / `403` / `404` / `409` / `429` |
@@ -186,7 +186,7 @@ A API lê a configuração de um ficheiro `.env` na pasta `Backend` (copia o
 | `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD` | Redis local em `127.0.0.1:16379` | Necessário para verificar tokens revogados e limitar tentativas; se faltar ou cair, autenticação responde `503` |
 | `REDIS_SENTINELS`, `REDIS_GRUPO` | *(desligado)*, `trustvote` | Em vez de `REDIS_HOST`: lista `IP:porta` dos Sentinels, que indicam o Redis principal e seguem o failover (é o que o Docker usa) |
 | `LOGIN_TENTATIVAS`, `LOGIN_JANELA_SEGUNDOS` | `5`, `900` | Falhas seguidas até bloquear o email, e por quanto tempo |
-| `REGISTO_RESTRITO` | `true` | `true` = só a lista oficial de inscritos pode criar conta |
+| `REGISTO_RESTRITO` | `false` | `true` = só a lista oficial de inscritos pode criar conta |
 | `TAREFAS_INTERVALO` | `30` | Segundos entre ciclos das tarefas automáticas; `0` desliga |
 | `APURAMENTO` | `imediato` | `imediato` = a volta é apurada no pedido que a encerra (é o que o Docker usa). `worker` = só fecha a votação e o apuramento é feito depois pelas tarefas automáticas |
 | `CORS_ORIGINS` | `https://127.0.0.1:8443` e `https://localhost:8443` (o nginx) | Origens autorizadas a chamar a API, separadas por vírgula |

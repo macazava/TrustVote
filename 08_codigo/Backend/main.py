@@ -56,7 +56,7 @@ def _criar_env_backend() -> None:
         "REDIS_PASSWORD": password_redis,
         "REDIS_HOST": "127.0.0.1",
         "REDIS_PORT": "16379",
-        "REGISTO_RESTRITO": "true",
+        "REGISTO_RESTRITO": "false",
     }
     if jwt and jwt != "trustvote-segredo-local-desenvolvimento":
         copiar["JWT_SECRET"] = jwt

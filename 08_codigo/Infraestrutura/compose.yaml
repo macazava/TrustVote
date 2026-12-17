@@ -39,7 +39,7 @@ x-app: &app
     REDIS_HOST: redis
     REDIS_PORT: "6379"
     REDIS_PASSWORD: ${REDIS_PASSWORD:?Defina REDIS_PASSWORD em Infraestrutura/.env}
-    REGISTO_RESTRITO: ${REGISTO_RESTRITO:-true}
+    REGISTO_RESTRITO: ${REGISTO_RESTRITO:-false}
     JWT_SECRET: ${JWT_SECRET:-}
   volumes:
     - segredos:/segredos
