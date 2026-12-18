@@ -18,7 +18,7 @@
 
 ### Palavras-chave
 
-Votação Online; Eleições Presidenciais; Sistemas Distribuídos; Segurança Informática; Tolerância a Falhas; Inteligência Artificial; Criptografia; Integridade de Dados; Auditoria; Docker; Python; PostgreSQL; Redis
+Votação Online; Eleições Presidenciais; Sistemas Distribuídos; Segurança Informática; Tolerância a Falhas; Inteligência Artificial; Criptografia; Autenticação; Integridade de Dados; Auditoria; Python; PostgreSQL; Redis; Docker
 
 ---
 
